@@ -50,10 +50,17 @@ const MODULE_DATA = {
     { id: "a9", name: "Gestión de Credenciales", description: "Procedimientos para emisión, reporte de pérdida y revocación inmediata." },
     { id: "a10", name: "Accesos Temporales", description: "Control de contratistas, proveedores y personal de mantenimiento externo." }
   ],
-  "Vigilancia CCTV/Alarmas": [
-    { id: "v1", name: "Cobertura de Cámaras", description: "Verificación de puntos ciegos y limpieza de lentes." },
-    { id: "v2", name: "Sistemas de Intrusión", description: "Prueba de sensores de movimiento y contactos magnéticos." },
-    { id: "v3", name: "Respaldo de Video", description: "Días de grabación efectiva y redundancia del NVR/DVR." }
+  "Sistemas de Vigilancia y Alarmas": [
+    { id: "sv1", name: "Cobertura de Cámaras", description: "CCTV / VMS completo, verificación de ángulos y zonas ciegas." },
+    { id: "sv2", name: "Calidad de Grabación", description: "Resolución mínima 1080p, FPS estables y modo noche funcional." },
+    { id: "sv3", name: "Monitoreo en Tiempo Real", description: "Funcionamiento del centro de control operativo y visualización continua." },
+    { id: "sv4", name: "Almacenamiento de Imágenes", description: "Historial mínimo de 30 días y sistemas de redundancia activos." },
+    { id: "sv5", name: "Sensores e IDS", description: "Prueba de sensores de movimiento y contactos magnéticos (ej. Edificio 1)." },
+    { id: "sv6", name: "Detección Perimetral", description: "Rotura de vidrios y otros sensores específicos de protección perimetral." },
+    { id: "sv7", name: "Activación de Alarmas", description: "Prueba de activación real de alarmas locales y remotas." },
+    { id: "sv8", name: "Comunicación de Respuesta", description: "Enlace operativo entre centro de control y personal de respuesta rápida." },
+    { id: "sv9", name: "Tiempos de Respuesta", description: "Verificación de protocolos y tiempo de respuesta (máx. 5 min)." },
+    { id: "sv10", name: "Mantenimiento Funcional", description: "Certificación de prueba funcional de todo el sistema electrónico." }
   ],
   "Seguridad Privada Guardias": [
     { id: "s1", name: "Protocolos de Reacción", description: "Conocimiento de procedimientos ante intrusión o crisis." },
