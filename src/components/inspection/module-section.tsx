@@ -6,13 +6,20 @@ import { Label } from "@/components/ui/label"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Textarea } from "@/components/ui/textarea"
 import { Slider } from "@/components/ui/slider"
-import { Camera, MapPin, CheckCircle2 } from "lucide-react"
+import { Camera, MapPin, CheckCircle2, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { useState } from "react"
+import { useToast } from "@/hooks/use-toast"
+import { cn } from "@/lib/utils"
 
 interface ChecklistItem {
   id: string
   name: string
   description: string
+  gpsCoordinates?: {
+    latitude: number
+    longitude: number
+  }
 }
 
 interface ModuleSectionProps {
@@ -22,6 +29,56 @@ interface ModuleSectionProps {
 }
 
 export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
+  const { toast } = useToast()
+  const [loadingGps, setLoadingGps] = useState<string | null>(null)
+  const [coords, setCoords] = useState<Record<string, { lat: number, lng: number }>>({})
+
+  const handleGetLocation = (itemId: string) => {
+    setLoadingGps(itemId)
+    
+    if (!navigator.geolocation) {
+      toast({
+        variant: "destructive",
+        title: "No soportado",
+        description: "Tu navegador no soporta geolocalización.",
+      })
+      setLoadingGps(null)
+      return
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const newCoords = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        }
+        
+        setCoords(prev => ({
+          ...prev,
+          [itemId]: { lat: newCoords.latitude, lng: newCoords.longitude }
+        }))
+        
+        onUpdate(itemId, { gpsCoordinates: newCoords })
+        setLoadingGps(null)
+        
+        toast({
+          title: "Ubicación capturada",
+          description: `Lat: ${newCoords.latitude.toFixed(6)}, Lng: ${newCoords.longitude.toFixed(6)}`,
+        })
+      },
+      (error) => {
+        console.error("Error getting location:", error)
+        setLoadingGps(null)
+        toast({
+          variant: "destructive",
+          title: "Error de ubicación",
+          description: "No se pudo obtener la ubicación actual. Asegúrate de dar permisos.",
+        })
+      },
+      { enableHighAccuracy: true }
+    )
+  }
+
   return (
     <Card className="glass-panel border-white/5 overflow-hidden">
       <CardHeader className="bg-primary/5 border-b border-white/5">
@@ -82,11 +139,27 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                   <Camera className="mr-2 h-4 w-4" />
                   Attach Photo
                 </Button>
-                <Button variant="outline" size="icon" className="h-10 w-10">
-                  <MapPin className="h-4 w-4" />
+                <Button 
+                  variant={coords[item.id] ? "default" : "outline"} 
+                  size="icon" 
+                  className={cn("h-10 w-10 transition-all", coords[item.id] && "bg-accent text-accent-foreground")}
+                  onClick={() => handleGetLocation(item.id)}
+                  disabled={loadingGps === item.id}
+                >
+                  {loadingGps === item.id ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <MapPin className="h-4 w-4" />
+                  )}
                 </Button>
               </div>
             </div>
+
+            {coords[item.id] && (
+              <div className="text-[10px] font-mono text-accent bg-accent/10 px-2 py-1 rounded inline-block">
+                GPS: {coords[item.id].lat.toFixed(6)}, {coords[item.id].lng.toFixed(6)}
+              </div>
+            )}
 
             <div className="space-y-2">
               <Label className="text-xs uppercase tracking-wider text-muted-foreground">Observations</Label>
