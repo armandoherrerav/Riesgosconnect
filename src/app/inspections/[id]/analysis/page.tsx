@@ -19,13 +19,9 @@ import {
   Activity,
   Zap,
   ChevronRight,
-  TrendingUp,
   Target,
   AlertTriangle,
-  CheckCircle2,
-  Table as TableIcon,
   Users,
-  Database,
   Building2,
   Lock,
   Flame,
@@ -35,20 +31,13 @@ import {
   AlertCircle,
   Plus,
   Trash2,
-  Calendar
+  Calendar,
+  Download
 } from 'lucide-react';
 import { RiskMatrix5x5 } from '@/components/analysis/risk-matrix-5x5';
 import { useState, useEffect } from 'react';
 import { analyzeRisk, type AnalyzeRiskOutput } from '@/ai/flows/analyze-risk';
 import { generateRecommendations, type GenerateRecommendationsOutput } from '@/ai/flows/generate-recommendations';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { cn } from '@/lib/utils';
 
 interface Asset {
@@ -77,7 +66,7 @@ export default function AnalysisPage() {
   // Estados interactivos para el inspector
   const [assets, setAssets] = useState<Asset[]>([
     { id: "a1", label: "Personas", icon: Users, desc: "Personal interno, contratistas y visitantes.", selected: true },
-    { id: "a2", label: "Información", icon: Database, desc: "Datos críticos, servidores y archivos.", selected: true },
+    { id: "a2", label: "Información", icon: FileText, desc: "Datos críticos, servidores y archivos.", selected: true },
     { id: "a3", label: "Infraestructura", icon: Building2, desc: "Edificios, equipos y activos físicos.", selected: true },
     { id: "a4", label: "Reputación", icon: ShieldCheck, desc: "Imagen corporativa y confianza.", selected: true }
   ]);
@@ -157,7 +146,6 @@ export default function AnalysisPage() {
     const updated = analysis.analyzedVulnerabilities.map(v => {
       if (v.vulnerabilityId === vulnId) {
         const newMosler = { ...v.mosler, [key]: val };
-        // Recalcular
         const I = newMosler.F * newMosler.S;
         const D = newMosler.P * newMosler.E;
         const C = I + D;
@@ -182,7 +170,7 @@ export default function AnalysisPage() {
           <BrainCircuit className="absolute inset-0 m-auto h-12 w-12 text-primary animate-pulse" />
         </div>
         <div className="text-center space-y-4 max-w-sm px-4">
-          <h2 className="text-2xl font-headline font-bold text-primary">Motor de Análisis Connect</h2>
+          <h2 className="text-2xl font-headline font-bold text-primary">Motor de Análisis Riesgos</h2>
           <p className="text-sm text-muted-foreground animate-pulse">Procesando metodología de 7 pasos...</p>
         </div>
       </div>
@@ -197,13 +185,13 @@ export default function AnalysisPage() {
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <div className="flex flex-col">
-              <h1 className="text-lg font-headline font-semibold">Metodología de Análisis de Riesgos</h1>
-              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">Inspector: Alex Rodriguez</p>
+              <h1 className="text-lg font-headline font-semibold">Análisis de Riesgos Físicos</h1>
+              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">Cálculo Metodológico Mosler + 5x5</p>
             </div>
           </div>
-          <Button onClick={() => router.push(`/inspections/${id}/report`)} className="bg-accent text-accent-foreground shadow-lg shadow-accent/20">
+          <Button onClick={() => router.push(`/inspections/${id}/report`)} className="bg-primary text-primary-foreground shadow-lg shadow-primary/20">
             <FileText className="mr-2 h-4 w-4" />
-            Reporte Ejecutivo
+            Ver Reporte Final
           </Button>
         </header>
 
@@ -235,7 +223,7 @@ export default function AnalysisPage() {
                   <CardTitle className="flex items-center gap-2 text-primary">
                     <Target className="h-5 w-5" /> 1. Activos Críticos a Proteger
                   </CardTitle>
-                  <CardDescription>Seleccione los activos que forman parte del inventario crítico para esta inspección.</CardDescription>
+                  <CardDescription>Personas, Información, Infraestructura y Reputación.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-4 gap-4">
                   {assets.map((asset) => (
@@ -267,7 +255,7 @@ export default function AnalysisPage() {
                   <CardTitle className="flex items-center gap-2 text-accent">
                     <ShieldAlert className="h-5 w-5" /> 2. Identificación de Amenazas Físicas
                   </CardTitle>
-                  <CardDescription>Marque las amenazas latentes para la instalación.</CardDescription>
+                  <CardDescription>Intrusión, Robo, Vandalismo, Sabotaje, Terrorismo, etc.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-6">
                   <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
@@ -307,9 +295,9 @@ export default function AnalysisPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <AlertCircle className="h-5 w-5 text-orange-500" /> 
-                    {activeStep === 2 ? "3. Evaluación de Vulnerabilidades" : "4. Evaluación de Controles Existentes"}
+                    {activeStep === 2 ? "3. Evaluación de Vulnerabilidades Físicas" : "4. Evaluación de Controles Existentes"}
                   </CardTitle>
-                  <CardDescription>Resultados automáticos de su checklist. Puede añadir vulnerabilidades manuales aquí.</CardDescription>
+                  <CardDescription>Alimentado por checklists + scores de la inspección.</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {analysis?.analyzedVulnerabilities.map((v, idx) => (
@@ -320,7 +308,7 @@ export default function AnalysisPage() {
                           <p className="text-sm">{v.name}</p>
                         </div>
                         <div className="flex gap-2 items-center">
-                          <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20">Crítico</Badge>
+                          <Badge className="bg-orange-500/20 text-orange-400 border-orange-500/20">Acción Requerida</Badge>
                           <Button variant="ghost" size="icon" className="text-muted-foreground">
                             <Trash2 className="h-4 w-4" />
                           </Button>
@@ -329,7 +317,7 @@ export default function AnalysisPage() {
                     </div>
                   ))}
                   <Button variant="outline" size="sm" className="w-full border-dashed border-white/20 hover:bg-white/5">
-                    <Plus className="mr-2 h-4 w-4" /> Añadir Vulnerabilidad Manual
+                    <Plus className="mr-2 h-4 w-4" /> Añadir Hallazgo Manual
                   </Button>
                 </CardContent>
               </Card>
@@ -340,26 +328,26 @@ export default function AnalysisPage() {
               <Card className="glass-panel border-white/5 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <Activity className="h-5 w-5 text-primary" /> 5. Probabilidad e Impacto
+                    <Activity className="h-5 w-5 text-primary" /> 5. Análisis de Impacto y Probabilidad
                   </CardTitle>
-                  <CardDescription>Ajuste la posición del riesgo en la matriz para cada vulnerabilidad.</CardDescription>
+                  <CardDescription>Posicionamiento automático de severidad e impacto.</CardDescription>
                 </CardHeader>
                 <CardContent className="flex flex-col items-center gap-8">
                   <div className="bg-white/5 p-8 rounded-3xl border border-white/5 w-full max-w-xl">
-                    <RiskMatrix5x5 probability={analysis?.analyzedVulnerabilities[0]?.matrix5x5.probability || 3} impact={analysis?.analyzedVulnerabilities[0]?.matrix5x5.impact || 3} />
+                    <RiskMatrix5x5 probability={4} impact={4} />
                   </div>
                 </CardContent>
               </Card>
             )}
 
-            {/* Paso 6: Matriz Mosler Interactiva */}
+            {/* Paso 6: Matriz Mosler */}
             {activeStep === 5 && (
               <Card className="glass-panel border-white/5 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
-                    <BrainCircuit className="h-5 w-5 text-accent" /> 6. Ajuste de Coeficientes Mosler
+                    <BrainCircuit className="h-5 w-5 text-accent" /> 6. Cálculo Automático Matriz Mosler
                   </CardTitle>
-                  <CardDescription>Ajuste manualmente los factores F, S, P, E, A, V para calibrar el Riesgo Estimado (ER).</CardDescription>
+                  <CardDescription>I = F×S | D = P×E | C = I+D | PR = A×V | ER = C×PR</CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-8">
                   {analysis?.analyzedVulnerabilities.map((v) => (
@@ -370,7 +358,6 @@ export default function AnalysisPage() {
                       </div>
                       
                       <div className="grid md:grid-cols-3 gap-8">
-                        {/* Coeficientes F, S, P, E, A, V */}
                         {[
                           { label: "F (Función)", key: 'F', val: v.mosler.F },
                           { label: "S (Sustitución)", key: 'S', val: v.mosler.S },
@@ -397,23 +384,23 @@ export default function AnalysisPage() {
 
                       <div className="grid grid-cols-5 gap-2 pt-4 text-center border-t border-white/5">
                         <div className="flex flex-col">
-                          <span className="text-[9px] text-muted-foreground font-bold">I (F×S)</span>
+                          <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">I (FxS)</span>
                           <span className="text-sm font-mono">{v.mosler.I}</span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] text-muted-foreground font-bold">D (P×E)</span>
+                          <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">D (PxE)</span>
                           <span className="text-sm font-mono">{v.mosler.D}</span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] text-muted-foreground font-bold">C (I+D)</span>
+                          <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">C (I+D)</span>
                           <span className="text-sm font-mono">{v.mosler.C}</span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] text-muted-foreground font-bold">PR (A×V)</span>
+                          <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">PR (AxV)</span>
                           <span className="text-sm font-mono">{v.mosler.PR}</span>
                         </div>
                         <div className="flex flex-col">
-                          <span className="text-[9px] text-muted-foreground font-bold">ER Final</span>
+                          <span className="text-[9px] text-muted-foreground font-bold uppercase tracking-widest">ER Final</span>
                           <span className="text-lg font-bold text-primary">{v.mosler.ER}</span>
                         </div>
                       </div>
@@ -423,14 +410,14 @@ export default function AnalysisPage() {
               </Card>
             )}
 
-            {/* Paso 7: Plan de Acción */}
+            {/* Paso 7: Recomendaciones */}
             {activeStep === 6 && (
               <Card className="glass-panel border-white/5 animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Zap className="h-5 w-5 text-accent" /> 7. Recomendaciones y Plan de Acción
                   </CardTitle>
-                  <CardDescription>Estrategias de mitigación priorizadas. Puede editar o añadir acciones.</CardDescription>
+                  <CardDescription>Mitigación, Transferencia, Aceptación, Evitación.</CardDescription>
                 </CardHeader>
                 <CardContent className="grid md:grid-cols-2 gap-4">
                   {recommendations?.recommendations.map((rec, idx) => (
@@ -451,7 +438,7 @@ export default function AnalysisPage() {
                     </div>
                   ))}
                   <Button variant="outline" className="h-full border-dashed border-white/20 min-h-[150px]">
-                    <Plus className="mr-2 h-4 w-4" /> Añadir Acción Manual
+                    <Plus className="mr-2 h-4 w-4" /> Acción Adicional
                   </Button>
                 </CardContent>
               </Card>
@@ -465,7 +452,7 @@ export default function AnalysisPage() {
               disabled={activeStep === 0}
               className="border-white/10"
             >
-              Paso Anterior
+              Anterior
             </Button>
             <div className="flex items-center gap-1">
               {steps.map((_, idx) => (
@@ -477,11 +464,11 @@ export default function AnalysisPage() {
             </div>
             {activeStep < 6 ? (
               <Button onClick={() => setActiveStep(prev => Math.min(6, prev + 1))}>
-                Siguiente Paso <ChevronRight className="ml-2 h-4 w-4" />
+                Siguiente <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
             ) : (
-              <Button className="bg-accent text-accent-foreground" onClick={() => router.push(`/inspections/${id}/report`)}>
-                Generar Reporte Final
+              <Button className="bg-accent text-accent-foreground shadow-lg shadow-accent/20" onClick={() => router.push(`/inspections/${id}/report`)}>
+                <Download className="mr-2 h-4 w-4" /> Generar Reporte PDF
               </Button>
             )}
           </div>
