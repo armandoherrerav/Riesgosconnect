@@ -75,9 +75,16 @@ const MODULE_DATA = {
     { id: "s10", name: "Control de Áreas Sensibles (Servicio)", description: "Protocolos de acceso del personal de seguridad a zonas críticas y servidores." }
   ],
   "Incendios/Emergencias": [
-    { id: "e1", name: "Extintores", description: "Carga vigente, acceso libre y señalización correcta." },
-    { id: "e2", name: "Rutas de Evacuación", description: "Salidas de emergencia despejadas y puertas antipánico." },
-    { id: "e3", name: "Detección de Humo", description: "Funcionamiento de la central de incendios y detectores." }
+    { id: "e1", name: "Extintores", description: "Inspección de fecha de recarga, tipo, ubicación y señalización." },
+    { id: "e2", name: "Sistemas de Detección y Supresión", description: "Prueba funcional de detectores de humo, calor y sistemas de rociadores." },
+    { id: "e3", name: "Rutas de Evacuación", description: "Señalización visible y puntos de reunión claramente definidos." },
+    { id: "e4", name: "Planes de Emergencia", description: "Protocolos actualizados para incendios, bombas, intrusión armada y desastres." },
+    { id: "e5", name: "Simulacros", description: "Registros de simulacros realizados y evaluación detallada de resultados." },
+    { id: "e6", name: "Equipos de Emergencia", description: "Estado de botiquines de primeros auxilios y otros equipos de respuesta." },
+    { id: "e7", name: "Respaldo de Energía", description: "Prueba de UPS y generadores dedicados a sistemas de seguridad física." },
+    { id: "e8", name: "Salidas de Emergencia", description: "Verificación de que estén funcionales y totalmente libres de obstrucciones." },
+    { id: "e9", name: "Protección de Activos", description: "Protección contra fuego para documentos físicos y activos críticos." },
+    { id: "e10", name: "Coordinación Externa", description: "Planes de contingencia y coordinación con bomberos y policía nacional." }
   ],
   "Gestión Documental": [
     { id: "g1", name: "Bitácoras de Mantenimiento", description: "Registros de servicios preventivos a equipos de seguridad." },
