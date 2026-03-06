@@ -30,6 +30,26 @@ const MODULE_DATA = {
     { id: "a1", name: "Registros de Entrada", description: "Validación de bitácoras para entrada de personal." },
     { id: "a2", name: "Sistemas Biométricos", description: "Estado y precisión del hardware biométrico." },
     { id: "a3", name: "Gestión de Visitantes", description: "Proceso para registrar personas ajenas a la empresa." }
+  ],
+  "Vigilancia CCTV/Alarmas": [
+    { id: "v1", name: "Cobertura de Cámaras", description: "Verificación de puntos ciegos y limpieza de lentes." },
+    { id: "v2", name: "Sistemas de Intrusión", description: "Prueba de sensores de movimiento y contactos magnéticos." },
+    { id: "v3", name: "Respaldo de Video", description: "Días de grabación efectiva y redundancia del NVR/DVR." }
+  ],
+  "Seguridad Privada Guardias": [
+    { id: "s1", name: "Protocolos de Reacción", description: "Conocimiento de procedimientos ante intrusión o crisis." },
+    { id: "s2", name: "Equipamiento", description: "Estado de radios, linternas y uniformes del personal." },
+    { id: "s3", name: "Rondas de Vigilancia", description: "Frecuencia y registro en puntos de control." }
+  ],
+  "Incendios/Emergencias": [
+    { id: "e1", name: "Extintores", description: "Carga vigente, acceso libre y señalización correcta." },
+    { id: "e2", name: "Rutas de Evacuación", description: "Salidas de emergencia despejadas y puertas antipánico." },
+    { id: "e3", name: "Detección de Humo", description: "Funcionamiento de la central de incendios y detectores." }
+  ],
+  "Gestión Documental": [
+    { id: "g1", name: "Bitácoras de Mantenimiento", description: "Registros de servicios preventivos a equipos de seguridad." },
+    { id: "g2", name: "Planes de Contingencia", description: "Documentación actualizada y disponible para el personal." },
+    { id: "g3", name: "Seguros y Permisos", description: "Vigencia de pólizas de riesgo y permisos de operación." }
   ]
 }
 
@@ -50,7 +70,7 @@ export default function NewInspection() {
   })
 
   useEffect(() => {
-    // 1. Fecha automática
+    // Evitar error de hidratación generando el ID solo en el cliente
     const now = new Date()
     const formattedDate = now.toLocaleString('es-LA', {
       day: '2-digit',
@@ -66,7 +86,6 @@ export default function NewInspection() {
       inspectionDate: formattedDate
     }))
 
-    // 2. GPS automático
     if (navigator.geolocation) {
       setLoadingGps(true)
       navigator.geolocation.getCurrentPosition(
@@ -77,19 +96,12 @@ export default function NewInspection() {
           }
           setFormData((prev: any) => ({ ...prev, gps: coords }))
           setLoadingGps(false)
-          toast({
-            title: "Ubicación capturada",
-            description: "GPS automático establecido correctamente.",
-          })
         },
-        (error) => {
-          console.error("Error GPS:", error)
-          setLoadingGps(false)
-        },
+        () => setLoadingGps(false),
         { enableHighAccuracy: true }
       )
     }
-  }, [toast])
+  }, [])
 
   const handleUpdate = (module: string, itemId: string, data: any) => {
     setFormData((prev: any) => ({
@@ -116,7 +128,7 @@ export default function NewInspection() {
 
     toast({
       title: "Generando Análisis de IA",
-      description: "Procesando datos de la lista de verificación a través de modelos de riesgo...",
+      description: "Procesando datos de los 7 módulos a través de modelos de riesgo...",
     })
     setTimeout(() => {
       router.push(`/inspections/${formData.inspectionId}/analysis`)
@@ -124,7 +136,6 @@ export default function NewInspection() {
   }
 
   const handlePhotoUpload = () => {
-    // Simulación de carga de foto
     setCoverPhoto("https://picsum.photos/seed/cover/800/400")
     toast({
       title: "Foto cargada",
@@ -156,7 +167,6 @@ export default function NewInspection() {
         </header>
 
         <main className="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full space-y-8">
-          {/* Foto de Portada */}
           <Card className="glass-panel border-white/5 overflow-hidden group">
             <div 
               className={cn(
@@ -185,7 +195,7 @@ export default function NewInspection() {
           <div className="grid gap-6">
             <Card className="glass-panel border-white/5">
               <CardHeader className="border-b border-white/5 pb-4">
-                <CardTitle className="text-lg">Datos Generales (Captura Automática)</CardTitle>
+                <CardTitle className="text-lg">Datos Generales (Checklist Digital)</CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -218,7 +228,7 @@ export default function NewInspection() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location">Instalación</Label>
+                    <Label htmlFor="location">Sede / Instalación</Label>
                     <Input 
                       id="location" 
                       placeholder="Dirección o Nombre Sede" 
@@ -233,13 +243,13 @@ export default function NewInspection() {
           </div>
 
           <Tabs defaultValue="Perímetro" onValueChange={setActiveTab} className="space-y-6">
-            <div className="overflow-x-auto pb-2">
-              <TabsList className="bg-muted/30 border border-white/5 p-1">
+            <div className="overflow-x-auto pb-2 scrollbar-hide">
+              <TabsList className="bg-muted/30 border border-white/5 p-1 flex w-max md:w-full">
                 {Object.keys(MODULE_DATA).map((mod) => (
                   <TabsTrigger 
                     key={mod} 
                     value={mod} 
-                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground"
+                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap"
                   >
                     {mod}
                   </TabsTrigger>
