@@ -16,10 +16,17 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
 const MODULE_DATA = {
-  "Perímetro": [
-    { id: "p1", name: "Cercado Físico", description: "Integridad y altura del cercado del límite exterior." },
-    { id: "p2", name: "Zonas Despejadas", description: "Espacio adecuado en ambos lados del perímetro." },
-    { id: "p3", name: "Señalización", description: "Presencia y legibilidad de señales de advertencia." }
+  "Perímetro Externo y Barreras Físicas": [
+    { id: "p1", name: "Integridad Estructural", description: "Cercas y muros (grietas, corrosión, estabilidad)." },
+    { id: "p2", name: "Altura Normativa", description: "Altura mínima de 2.40 m recomendada." },
+    { id: "p3", name: "Brechas y Escalada", description: "Ausencia de huecos o puntos de apoyo para escalada." },
+    { id: "p4", name: "Disuasivos Superiores", description: "Concertina, alambre de púas o disuasivos superiores." },
+    { id: "p5", name: "Puertas y Portones", description: "Material acero 1¾\", marcos, bisagras y anti-apalancamiento." },
+    { id: "p6", name: "Protección de Accesos", description: "Rejas o mallas en ventanas y accesos a techos." },
+    { id: "p7", name: "Muelles y Carga", description: "Sellos de seguridad y barreras en entradas de servicio." },
+    { id: "p8", name: "Vegetación", description: "Paisajismo no obstruye cámaras ni visibilidad perimetral." },
+    { id: "p9", name: "Señalética de Seguridad", description: "Letreros de propiedad privada y zonas de peligro." },
+    { id: "p10", name: "Prueba de Resistencia", description: "Inspección 360° con prueba física de integridad estructural." }
   ],
   "Iluminación": [
     { id: "i1", name: "Iluminación Perimetral", description: "Iluminación continua alrededor de los límites exteriores." },
@@ -56,7 +63,7 @@ const MODULE_DATA = {
 export default function NewInspection() {
   const router = useRouter()
   const { toast } = useToast()
-  const [activeTab, setActiveTab] = useState("Perímetro")
+  const [activeTab, setActiveTab] = useState("Perímetro Externo y Barreras Físicas")
   const [loadingGps, setLoadingGps] = useState(false)
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null)
   
