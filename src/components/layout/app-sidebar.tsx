@@ -11,7 +11,8 @@ import {
   Settings, 
   PlusCircle,
   LogOut,
-  MapPin
+  MapPin,
+  Activity
 } from "lucide-react"
 import {
   Sidebar,
@@ -32,6 +33,7 @@ export function AppSidebar() {
   const items = [
     { title: "Panel de Control", icon: LayoutDashboard, url: "/dashboard" },
     { title: "Nueva Inspección", icon: PlusCircle, url: "/inspections/new" },
+    { title: "Análisis de Riesgos", icon: Activity, url: "/analysis" },
     { title: "Reportes y Seguimiento", icon: FileText, url: "/reports" },
     { title: "Clientes", icon: Users, url: "/clients" },
     { title: "Mapa del Sitio", icon: MapPin, url: "/map" },
