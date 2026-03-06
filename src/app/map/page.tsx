@@ -11,10 +11,9 @@ import { useState } from "react"
 import dynamic from "next/dynamic"
 import { Input } from "@/components/ui/input"
 
-// Load Leaflet dynamically to avoid SSR errors
 const MapView = dynamic(() => import("@/components/map/map-view"), { 
   ssr: false,
-  loading: () => <div className="h-full w-full bg-slate-100 flex items-center justify-center text-slate-400 font-medium">Cargando mapa interactivo...</div>
+  loading: () => <div className="h-full w-full bg-slate-900 flex items-center justify-center text-slate-400 font-medium">Cargando mapa interactivo...</div>
 })
 
 const mockHotspots = [
@@ -47,7 +46,7 @@ export default function MapPage() {
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-white/5 sticky top-0 bg-background/80 backdrop-blur-md z-20">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <h1 className="text-xl font-headline font-semibold">Mapa Interactivo de Riesgos</h1>
+            <h1 className="text-xl font-headline font-semibold">Mapa de Sitio Interactivo</h1>
           </div>
           <div className="flex items-center gap-2">
             <div className="relative hidden md:block">
@@ -72,7 +71,6 @@ export default function MapPage() {
                 center={mapCenter} 
               />
               
-              {/* Floating Map Legend */}
               <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm border border-slate-200 p-3 rounded-xl text-xs z-[1000] shadow-xl text-slate-800 space-y-2 pointer-events-auto">
                 <p className="font-bold uppercase tracking-tight text-[10px] text-slate-400">Niveles de Riesgo</p>
                 <div className="flex flex-col gap-1.5">
@@ -91,7 +89,6 @@ export default function MapPage() {
                 </div>
               </div>
 
-              {/* Coordinates Indicator */}
               <div className="absolute bottom-6 left-6 bg-white/90 backdrop-blur-sm border border-slate-200 p-3 rounded-xl text-[10px] font-mono z-[1000] shadow-lg text-slate-800 pointer-events-none">
                 <div className="flex items-center gap-2">
                   <MapPin className="h-3 w-3 text-primary" />
@@ -105,9 +102,9 @@ export default function MapPage() {
                 <CardHeader className="border-b border-white/5 bg-primary/5">
                   <CardTitle className="text-lg flex items-center gap-2">
                     <ShieldAlert className="h-5 w-5 text-accent" />
-                    Vulnerabilidades
+                    Puntos de Riesgo
                   </CardTitle>
-                  <CardDescription className="text-xs">Puntos detectados en auditoría.</CardDescription>
+                  <CardDescription className="text-xs">Hallazgos detectados en la auditoría.</CardDescription>
                 </CardHeader>
                 <CardContent className="p-0">
                   {selectedSpot ? (

@@ -30,11 +30,11 @@ export function AppSidebar() {
   const pathname = usePathname()
 
   const items = [
-    { title: "Dashboard", icon: LayoutDashboard, url: "/dashboard" },
-    { title: "New Inspection", icon: PlusCircle, url: "/inspections/new" },
-    { title: "Historical Data", icon: ClipboardCheck, url: "/inspections" },
-    { title: "Clients", icon: Users, url: "/clients" },
-    { title: "Site Map", icon: MapPin, url: "/map" },
+    { title: "Panel de Control", icon: LayoutDashboard, url: "/dashboard" },
+    { title: "Nueva Inspección", icon: PlusCircle, url: "/inspections/new" },
+    { title: "Historial de Datos", icon: ClipboardCheck, url: "/inspections" },
+    { title: "Clientes", icon: Users, url: "/clients" },
+    { title: "Mapa del Sitio", icon: MapPin, url: "/map" },
   ]
 
   return (
@@ -70,18 +70,18 @@ export function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu className="px-2">
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Reports" className="hover:bg-accent/10 hover:text-accent">
+            <SidebarMenuButton asChild tooltip="Reportes" className="hover:bg-accent/10 hover:text-accent">
               <Link href="/reports">
                 <FileText className="h-5 w-5" />
-                <span>Reports</span>
+                <span>Reportes</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Settings" className="hover:bg-muted/50">
+            <SidebarMenuButton asChild tooltip="Configuración" className="hover:bg-muted/50">
               <Link href="/settings">
                 <Settings className="h-5 w-5" />
-                <span>Settings</span>
+                <span>Configuración</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
@@ -92,7 +92,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton className="text-destructive hover:bg-destructive/10">
               <LogOut className="h-5 w-5" />
-              <span>Logout</span>
+              <span>Cerrar Sesión</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>

@@ -21,9 +21,6 @@ import { RiskMatrix5x5 } from "@/components/analysis/risk-matrix-5x5"
 import { Badge } from "@/components/ui/badge"
 import { Progress } from "@/components/ui/progress"
 import { useState, useEffect } from "react"
-import { identifyVulnerabilities } from "@/ai/flows/identify-vulnerabilities"
-import { analyzeRisk } from "@/ai/flows/analyze-risk"
-import { generateRecommendations } from "@/ai/flows/generate-recommendations"
 
 export default function AnalysisPage() {
   const { id } = useParams()
@@ -34,23 +31,21 @@ export default function AnalysisPage() {
   useEffect(() => {
     async function runAIFlows() {
       try {
-        // Simulation of feeding actual data from previous step
-        // We use a delay to mimic complex computation
         setTimeout(() => {
           setResults({
             vulnerabilities: [
-              { id: "v1", title: "Gap in North Perimeter", severity: "Alto", module: "Perimeter", desc: "Missing sensor coverage at the junction near the secondary power sub-station." },
-              { id: "v2", title: "Access Terminal Malfunction", severity: "Medio Alto", module: "Access Control", desc: "The biometric reader at Door 4 intermittently accepts non-enrolled credentials." }
+              { id: "v1", title: "Brecha en Perímetro Norte", severity: "Alto", module: "Perímetro", desc: "Falta cobertura de sensores en la unión cerca de la subestación de energía secundaria." },
+              { id: "v2", title: "Falla en Terminal de Acceso", severity: "Medio Alto", module: "Control de Acceso", desc: "El lector biométrico en la Puerta 4 acepta intermitentemente credenciales no registradas." }
             ],
             risk: {
               overall: "Medio Alto",
               score: 68,
               matrix: { p: 4, i: 3 },
-              mosler: { er: 42, label: "Medium-High Risk" }
+              mosler: { er: 42, label: "Riesgo Medio-Alto" }
             },
             recommendations: [
-              { strategy: "Mitigation", priority: "High", title: "Install microwave barrier", desc: "Add complementary sensing to the North perimeter blind spot." },
-              { strategy: "Avoidance", priority: "Medium", title: "Firmware Update", desc: "Upgrade biometric terminal firmware to patch terminal logic bypass." }
+              { strategy: "Mitigación", priority: "Alta", title: "Instalar barrera de microondas", desc: "Agregar detección complementaria en el punto ciego del perímetro norte." },
+              { strategy: "Evitación", priority: "Media", title: "Actualización de Firmware", desc: "Actualizar el firmware de la terminal biométrica para parchear el bypass lógico." }
             ]
           })
           setAnalyzing(false)
@@ -71,7 +66,7 @@ export default function AnalysisPage() {
         </div>
         <div className="text-center space-y-2">
           <h2 className="text-2xl font-headline font-bold">Riesgos Connect AI</h2>
-          <p className="text-muted-foreground animate-pulse">Running Mosler Matrix & Vulnerability Correlation...</p>
+          <p className="text-muted-foreground animate-pulse">Ejecutando Matriz de Mosler y Correlación de Vulnerabilidades...</p>
         </div>
       </div>
     )
@@ -84,11 +79,11 @@ export default function AnalysisPage() {
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-white/5 bg-background/80 backdrop-blur-md sticky top-0 z-20">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <h1 className="text-xl font-headline font-semibold">Risk Analysis: {id}</h1>
+            <h1 className="text-xl font-headline font-semibold">Análisis de Riesgo: {id}</h1>
           </div>
           <Button onClick={() => router.push(`/inspections/${id}/report`)} className="shadow-lg shadow-accent/20 bg-accent text-accent-foreground hover:bg-accent/90">
             <FileText className="mr-2 h-4 w-4" />
-            Generate PDF Report
+            Generar Reporte PDF
           </Button>
         </header>
 
@@ -99,16 +94,16 @@ export default function AnalysisPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Activity className="h-5 w-5 text-primary" />
-                  Risk Summary
+                  Resumen de Riesgo
                 </CardTitle>
-                <CardDescription>Consolidated results from 5x5 and Mosler assessments.</CardDescription>
+                <CardDescription>Resultados consolidados de las evaluaciones 5x5 y Mosler.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="flex flex-col md:flex-row items-center gap-8">
                   <div className="flex-1 space-y-4 w-full">
                     <div className="space-y-2">
                       <div className="flex justify-between items-end">
-                        <span className="text-sm font-medium text-muted-foreground">Overall Risk Level</span>
+                        <span className="text-sm font-medium text-muted-foreground">Nivel de Riesgo General</span>
                         <span className="text-2xl font-bold text-risk-medio-alto">{results.risk.overall}</span>
                       </div>
                       <Progress value={results.risk.score} className="h-3 bg-white/5" indicatorClassName="bg-risk-medio-alto" />
@@ -118,12 +113,12 @@ export default function AnalysisPage() {
                       <div className="p-4 rounded-xl bg-white/5 border border-white/5">
                         <p className="text-xs text-muted-foreground uppercase tracking-widest">Mosler ER</p>
                         <p className="text-xl font-bold">{results.risk.mosler.er}</p>
-                        <p className="text-[10px] text-muted-foreground">Extremely Robust Model</p>
+                        <p className="text-[10px] text-muted-foreground">Modelo de Riesgo Estimado</p>
                       </div>
                       <div className="p-4 rounded-xl bg-white/5 border border-white/5">
-                        <p className="text-xs text-muted-foreground uppercase tracking-widest">Confidence Score</p>
+                        <p className="text-xs text-muted-foreground uppercase tracking-widest">Confianza</p>
                         <p className="text-xl font-bold">94%</p>
-                        <p className="text-[10px] text-muted-foreground">Based on data density</p>
+                        <p className="text-[10px] text-muted-foreground">Basado en densidad de datos</p>
                       </div>
                     </div>
                   </div>
@@ -139,7 +134,7 @@ export default function AnalysisPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5 text-risk-alto" />
-                  Key Vulnerabilities
+                  Vulnerabilidades Clave
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-0">
@@ -164,12 +159,12 @@ export default function AnalysisPage() {
           <div className="space-y-6">
             <h3 className="text-2xl font-headline font-bold flex items-center gap-2">
               <Zap className="h-6 w-6 text-accent" />
-              AI Recommendations
+              Recomendaciones de IA
             </h3>
             <div className="grid md:grid-cols-2 gap-6">
               {results.recommendations.map((rec: any, idx: number) => (
                 <Card key={idx} className="glass-panel border-white/5 overflow-hidden group hover:border-primary/30 transition-all duration-300 hover:shadow-2xl hover:shadow-primary/5">
-                  <div className={`h-1 w-full ${rec.priority === 'High' ? 'bg-risk-alto' : 'bg-risk-medio-alto'}`} />
+                  <div className={`h-1 w-full ${rec.priority === 'Alta' ? 'bg-risk-alto' : 'bg-risk-medio-alto'}`} />
                   <CardContent className="p-6">
                     <div className="flex items-start justify-between mb-4">
                       <div className="space-y-1">
@@ -177,8 +172,8 @@ export default function AnalysisPage() {
                           <Badge variant="secondary" className="bg-primary/10 text-primary border-primary/20">
                             {rec.strategy}
                           </Badge>
-                          <Badge variant="outline" className={rec.priority === 'High' ? 'border-risk-alto text-risk-alto' : 'border-risk-medio-alto text-risk-medio-alto'}>
-                            {rec.priority} Priority
+                          <Badge variant="outline" className={rec.priority === 'Alta' ? 'border-risk-alto text-risk-alto' : 'border-risk-medio-alto text-risk-medio-alto'}>
+                            Prioridad {rec.priority}
                           </Badge>
                         </div>
                         <h4 className="text-lg font-bold group-hover:text-primary transition-colors">{rec.title}</h4>

@@ -26,10 +26,10 @@ import {
 } from "@/components/ui/table"
 
 const recentInspections = [
-  { id: "INS-742", client: "Global Data Center B", date: "2024-05-20", risk: "Alto", modules: 7, inspector: "Alex R." },
-  { id: "INS-741", client: "Central Port Terminal", date: "2024-05-18", risk: "Medio Bajo", modules: 7, inspector: "Alex R." },
-  { id: "INS-740", client: "Secure Logistics Hub", date: "2024-05-15", risk: "Bajo", modules: 7, inspector: "Alex R." },
-  { id: "INS-739", client: "Tech Corp HQ", date: "2024-05-12", risk: "Medio Alto", modules: 7, inspector: "Alex R." },
+  { id: "INS-742", client: "Global Data Center B", date: "20-05-2024", risk: "Alto", modules: 7, inspector: "Alex R." },
+  { id: "INS-741", client: "Central Port Terminal", date: "18-05-2024", risk: "Medio Bajo", modules: 7, inspector: "Alex R." },
+  { id: "INS-740", client: "Secure Logistics Hub", date: "15-05-2024", risk: "Bajo", modules: 7, inspector: "Alex R." },
+  { id: "INS-739", client: "Tech Corp HQ", date: "12-05-2024", risk: "Medio Alto", modules: 7, inspector: "Alex R." },
 ]
 
 export default function Dashboard() {
@@ -39,19 +39,19 @@ export default function Dashboard() {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b border-white/5">
           <SidebarTrigger />
-          <h1 className="text-xl font-headline font-semibold">Inspector Dashboard</h1>
+          <h1 className="text-xl font-headline font-semibold">Panel del Inspector</h1>
         </header>
         
         <main className="flex-1 space-y-6 p-4 md:p-8">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-headline font-bold">Welcome back, Alex</h2>
-              <p className="text-muted-foreground">You have 2 pending reports and 3 new inspection requests.</p>
+              <h2 className="text-3xl font-headline font-bold">Bienvenido de nuevo, Alex</h2>
+              <p className="text-muted-foreground">Tienes 2 reportes pendientes y 3 nuevas solicitudes de inspección.</p>
             </div>
             <Button asChild className="shadow-lg shadow-primary/20">
               <Link href="/inspections/new">
                 <PlusCircle className="mr-2 h-4 w-4" />
-                Start New Inspection
+                Nueva Inspección
               </Link>
             </Button>
           </div>
@@ -59,42 +59,42 @@ export default function Dashboard() {
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="glass-panel border-white/5">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Inspections</CardTitle>
+                <CardTitle className="text-sm font-medium">Inspecciones Totales</CardTitle>
                 <FileCheck className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">128</div>
-                <p className="text-xs text-muted-foreground">+12% from last month</p>
+                <p className="text-xs text-muted-foreground">+12% desde el mes pasado</p>
               </CardContent>
             </Card>
             <Card className="glass-panel border-white/5">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Critical Risks Found</CardTitle>
+                <CardTitle className="text-sm font-medium">Riesgos Críticos</CardTitle>
                 <AlertTriangle className="h-4 w-4 text-risk-alto" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">24</div>
-                <p className="text-xs text-muted-foreground">Across 8 different clients</p>
+                <p className="text-xs text-muted-foreground">En 8 clientes diferentes</p>
               </CardContent>
             </Card>
             <Card className="glass-panel border-white/5">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Avg. Security Score</CardTitle>
+                <CardTitle className="text-sm font-medium">Puntaje de Seguridad Prom.</CardTitle>
                 <TrendingUp className="h-4 w-4 text-accent" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">3.8 / 5</div>
-                <p className="text-xs text-muted-foreground">+0.4 improvements avg.</p>
+                <p className="text-xs text-muted-foreground">+0.4 en mejoras prom.</p>
               </CardContent>
             </Card>
             <Card className="glass-panel border-white/5">
               <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Reports</CardTitle>
+                <CardTitle className="text-sm font-medium">Reportes Pendientes</CardTitle>
                 <Clock className="h-4 w-4 text-primary" />
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold">2</div>
-                <p className="text-xs text-muted-foreground">Needs final review</p>
+                <p className="text-xs text-muted-foreground">Requieren revisión final</p>
               </CardContent>
             </Card>
           </div>
@@ -104,20 +104,20 @@ export default function Dashboard() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle>Recent Inspections</CardTitle>
-                    <CardDescription>A list of your most recently completed field assessments.</CardDescription>
+                    <CardTitle>Inspecciones Recientes</CardTitle>
+                    <CardDescription>Lista de las evaluaciones de campo completadas recientemente.</CardDescription>
                   </div>
-                  <Button variant="outline" size="sm">View All</Button>
+                  <Button variant="outline" size="sm">Ver Todas</Button>
                 </div>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow className="border-white/5 hover:bg-transparent">
-                      <TableHead>Client</TableHead>
-                      <TableHead>Date</TableHead>
-                      <TableHead>Risk Level</TableHead>
-                      <TableHead className="text-right">Action</TableHead>
+                      <TableHead>Cliente</TableHead>
+                      <TableHead>Fecha</TableHead>
+                      <TableHead>Nivel de Riesgo</TableHead>
+                      <TableHead className="text-right">Acción</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -161,21 +161,21 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5 text-primary" />
-                  System Notifications
+                  Notificaciones del Sistema
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-1">
-                  <p className="text-sm font-medium">GenAI Feature Updated</p>
-                  <p className="text-xs text-muted-foreground">The vulnerability analysis tool now includes Mosler-specific logic.</p>
+                  <p className="text-sm font-medium">Actualización de IA</p>
+                  <p className="text-xs text-muted-foreground">La herramienta de vulnerabilidades ahora incluye lógica Mosler específica.</p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-1">
-                  <p className="text-sm font-medium">New Client Onboarding</p>
-                  <p className="text-xs text-muted-foreground">Secure Logistics Hub added to your client list.</p>
+                  <p className="text-sm font-medium">Nuevo Cliente Registrado</p>
+                  <p className="text-xs text-muted-foreground">Secure Logistics Hub añadido a tu lista de clientes.</p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-1">
-                  <p className="text-sm font-medium">Monthly Summary Ready</p>
-                  <p className="text-xs text-muted-foreground">Your performance metrics for April have been generated.</p>
+                  <p className="text-sm font-medium">Resumen Mensual Listo</p>
+                  <p className="text-xs text-muted-foreground">Tus métricas de desempeño de Abril han sido generadas.</p>
                 </div>
               </CardContent>
             </Card>

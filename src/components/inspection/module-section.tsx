@@ -67,7 +67,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
         })
       },
       (error) => {
-        console.error("Error getting location:", error)
+        console.error("Error obteniendo ubicación:", error)
         setLoadingGps(null)
         toast({
           variant: "destructive",
@@ -96,7 +96,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                 <p className="text-sm text-muted-foreground">{item.description}</p>
               </div>
               <div className="flex flex-col items-end gap-2">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Status</Label>
+                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Estado</Label>
                 <RadioGroup 
                   defaultValue="OK" 
                   className="flex gap-4"
@@ -108,11 +108,11 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Deficient" id={`${item.id}-def`} className="text-risk-medio-bajo border-risk-medio-bajo" />
-                    <Label htmlFor={`${item.id}-def`} className="text-risk-medio-bajo">Deficient</Label>
+                    <Label htmlFor={`${item.id}-def`} className="text-risk-medio-bajo">Deficiente</Label>
                   </div>
                   <div className="flex items-center space-x-2">
                     <RadioGroupItem value="Critical" id={`${item.id}-crit`} className="text-risk-alto border-risk-alto" />
-                    <Label htmlFor={`${item.id}-crit`} className="text-risk-alto">Critical</Label>
+                    <Label htmlFor={`${item.id}-crit`} className="text-risk-alto">Crítico</Label>
                   </div>
                 </RadioGroup>
               </div>
@@ -120,7 +120,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
 
             <div className="grid md:grid-cols-2 gap-6">
               <div className="space-y-3">
-                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Score (1-5)</Label>
+                <Label className="text-xs uppercase tracking-wider text-muted-foreground">Puntuación (1-5)</Label>
                 <div className="flex items-center gap-4">
                   <Slider 
                     defaultValue={[5]} 
@@ -137,7 +137,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
               <div className="flex items-end gap-2">
                 <Button variant="secondary" size="sm" className="flex-1 h-10">
                   <Camera className="mr-2 h-4 w-4" />
-                  Attach Photo
+                  Adjuntar Foto
                 </Button>
                 <Button 
                   variant={coords[item.id] ? "default" : "outline"} 
@@ -162,9 +162,9 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
             )}
 
             <div className="space-y-2">
-              <Label className="text-xs uppercase tracking-wider text-muted-foreground">Observations</Label>
+              <Label className="text-xs uppercase tracking-wider text-muted-foreground">Observaciones</Label>
               <Textarea 
-                placeholder="Enter detailed observations..." 
+                placeholder="Ingrese observaciones detalladas..." 
                 className="bg-muted/30 min-h-[80px]"
                 onChange={(e) => onUpdate(item.id, { observations: e.target.value })}
               />

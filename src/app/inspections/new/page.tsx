@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -14,35 +15,34 @@ import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const MODULE_DATA = {
-  "Perimeter": [
-    { id: "p1", name: "Physical Fencing", description: "Integrity and height of outer boundary fencing." },
-    { id: "p2", name: "Clear Zones", description: "Adequate space on both sides of the perimeter." },
-    { id: "p3", name: "Signage", description: "Warning signs present and legible." }
+  "Perímetro": [
+    { id: "p1", name: "Cercado Físico", description: "Integridad y altura del cercado del límite exterior." },
+    { id: "p2", name: "Zonas Despejadas", description: "Espacio adecuado en ambos lados del perímetro." },
+    { id: "p3", name: "Señalización", description: "Presencia y legibilidad de señales de advertencia." }
   ],
-  "Illumination": [
-    { id: "i1", name: "Perimeter Lighting", description: "Continuous lighting around outer boundaries." },
-    { id: "i2", name: "Entry Points", description: "Specific lighting at gates and doors." },
-    { id: "i3", name: "Emergency Lighting", description: "Backup lighting functionality." }
+  "Iluminación": [
+    { id: "i1", name: "Iluminación Perimetral", description: "Iluminación continua alrededor de los límites exteriores." },
+    { id: "i2", name: "Puntos de Entrada", description: "Iluminación específica en portones y puertas." },
+    { id: "i3", name: "Iluminación de Emergencia", description: "Funcionalidad de la iluminación de respaldo." }
   ],
-  "Access Control": [
-    { id: "a1", name: "Entry Records", description: "Validation of logs for personnel entry." },
-    { id: "a2", name: "Biometric Systems", description: "Status and accuracy of biometric hardware." },
-    { id: "a3", name: "Visitor Management", description: "Process for registering non-employees." }
+  "Control de Acceso": [
+    { id: "a1", name: "Registros de Entrada", description: "Validación de bitácoras para entrada de personal." },
+    { id: "a2", name: "Sistemas Biométricos", description: "Estado y precisión del hardware biométrico." },
+    { id: "a3", name: "Gestión de Visitantes", description: "Proceso para registrar personas ajenas a la empresa." }
   ]
 }
 
 export default function NewInspection() {
   const router = useRouter()
   const { toast } = useToast()
-  const [activeTab, setActiveTab] = useState("Perimeter")
+  const [activeTab, setActiveTab] = useState("Perímetro")
   const [formData, setFormData] = useState<any>({
     clientName: "",
     location: "",
-    inspectionId: "", // Inicializado vacío para evitar mismatch de hidratación
+    inspectionId: "",
     modules: {}
   })
 
-  // Generar el ID aleatorio solo en el cliente después del montaje
   useEffect(() => {
     setFormData((prev: any) => ({
       ...prev,
@@ -65,10 +65,9 @@ export default function NewInspection() {
 
   const handleAnalysis = () => {
     toast({
-      title: "Generating AI Analysis",
-      description: "Processing checklist data through risk models...",
+      title: "Generando Análisis de IA",
+      description: "Procesando datos de la lista de verificación a través de modelos de riesgo...",
     })
-    // Mock saving and navigating to analysis
     setTimeout(() => {
       router.push(`/inspections/${formData.inspectionId}/analysis`)
     }, 1500)
@@ -82,17 +81,17 @@ export default function NewInspection() {
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <h1 className="text-xl font-headline font-semibold">
-              New Inspection: {formData.inspectionId || "..."}
+              Nueva Inspección: {formData.inspectionId || "..."}
             </h1>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" className="hidden md:flex">
               <Save className="mr-2 h-4 w-4" />
-              Save Draft
+              Guardar Borrador
             </Button>
             <Button size="sm" onClick={handleAnalysis} className="shadow-lg shadow-primary/20">
               <BrainCircuit className="mr-2 h-4 w-4" />
-              Analyze Risks
+              Analizar Riesgos
             </Button>
           </div>
         </header>
@@ -103,19 +102,19 @@ export default function NewInspection() {
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="client">Client Name</Label>
+                    <Label htmlFor="client">Nombre del Cliente</Label>
                     <Input 
                       id="client" 
-                      placeholder="e.g. Acme Corp Logistics" 
+                      placeholder="ej. Acme Corp Logística" 
                       className="bg-muted/50"
                       onChange={(e) => setFormData({...formData, clientName: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location">Facility Location</Label>
+                    <Label htmlFor="location">Ubicación de la Instalación</Label>
                     <Input 
                       id="location" 
-                      placeholder="e.g. North Sector Warehouse, TX" 
+                      placeholder="ej. Almacén Sector Norte, CDMX" 
                       className="bg-muted/50"
                       onChange={(e) => setFormData({...formData, location: e.target.value})}
                     />
@@ -125,7 +124,7 @@ export default function NewInspection() {
             </Card>
           </div>
 
-          <Tabs defaultValue="Perimeter" onValueChange={setActiveTab} className="space-y-6">
+          <Tabs defaultValue="Perímetro" onValueChange={setActiveTab} className="space-y-6">
             <div className="overflow-x-auto pb-2">
               <TabsList className="bg-muted/30 border border-white/5 p-1">
                 {Object.keys(MODULE_DATA).map((mod) => (
@@ -137,7 +136,6 @@ export default function NewInspection() {
                     {mod}
                   </TabsTrigger>
                 ))}
-                <TabsTrigger value="More" disabled className="opacity-50">...</TabsTrigger>
               </TabsList>
             </div>
 
@@ -154,10 +152,10 @@ export default function NewInspection() {
             <div className="flex justify-between items-center pt-8">
               <Button variant="ghost" className="text-muted-foreground">
                 <ChevronLeft className="mr-2 h-4 w-4" />
-                Previous Module
+                Módulo Anterior
               </Button>
               <Button variant="secondary" className="group">
-                Next Module
+                Siguiente Módulo
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
             </div>
