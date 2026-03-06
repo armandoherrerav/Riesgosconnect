@@ -56,7 +56,7 @@
 
 /* Custom Leaflet Theme Overrides */
 .leaflet-container {
-  background: #f8fafc !important; /* Lighter default background */
+  background: #0f172a !important; 
 }
 
 .leaflet-popup-content-wrapper {
@@ -65,7 +65,7 @@
   border-radius: 0.75rem !important;
   padding: 0 !important;
   overflow: hidden;
-  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
+  box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1) !important;
 }
 
 .leaflet-popup-content {
@@ -79,4 +79,21 @@
 .vertical-text {
   writing-mode: vertical-rl;
   transform: rotate(180deg);
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.2);
 }

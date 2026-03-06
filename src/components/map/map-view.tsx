@@ -51,11 +51,15 @@ export default function MapView({ hotspots, onSelectSpot, center }: MapViewProps
       scrollWheelZoom={true} 
       className="h-full w-full z-0"
     >
+      {/* Vista Satelital Híbrida Profesional */}
       <TileLayer
-        attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
+        attribution='&copy; Google Maps'
+        url="https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}"
+        maxZoom={20}
       />
+      
       <ChangeView center={center} />
+      
       {hotspots.map((spot) => (
         <Marker 
           key={spot.id} 
@@ -65,18 +69,20 @@ export default function MapView({ hotspots, onSelectSpot, center }: MapViewProps
           }}
         >
           <Popup className="custom-popup">
-            <div className="p-2 min-w-[150px]">
-              <div className="flex items-center justify-between mb-1">
-                <h3 className="font-bold text-slate-900 text-sm">{spot.name}</h3>
+            <div className="p-3 min-w-[180px]">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-bold text-slate-900 text-sm leading-tight">{spot.name}</h3>
               </div>
-              <div className="flex items-center gap-1.5 mb-2">
-                <div className={`w-2 h-2 rounded-full ${
+              <div className="flex items-center gap-2 mb-3">
+                <div className={`w-2.5 h-2.5 rounded-full ring-2 ring-white ${
                   spot.risk === 'Crítico' ? 'bg-red-500' : 
                   spot.risk === 'Alto' ? 'bg-orange-500' : 'bg-yellow-500'
                 }`} />
-                <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-tighter">Riesgo {spot.risk}</p>
+                <p className="text-[10px] font-bold text-slate-700 uppercase tracking-tight">Riesgo {spot.risk}</p>
               </div>
-              <p className="text-[10px] text-slate-400 font-mono">{spot.coords}</p>
+              <div className="bg-slate-100 p-2 rounded text-[9px] text-slate-500 font-mono">
+                COORD: {spot.coords}
+              </div>
             </div>
           </Popup>
         </Marker>
