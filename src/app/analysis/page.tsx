@@ -13,7 +13,10 @@ import {
   ArrowUpRight,
   TrendingDown,
   BrainCircuit,
-  Target
+  Target,
+  ChevronRight,
+  ShieldCheck,
+  Zap
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -36,7 +39,8 @@ const analyzedInspections = [
     risk: "Medio Bajo", 
     scoreMosler: 72,
     threats: ["Intrusión", "Sabotaje"],
-    status: "Mitigado"
+    status: "Mitigado",
+    progress: 100
   },
   { 
     id: "INS-741", 
@@ -45,7 +49,8 @@ const analyzedInspections = [
     risk: "Alto", 
     scoreMosler: 310,
     threats: ["Robo", "Terrorismo"],
-    status: "Crítico"
+    status: "Crítico",
+    progress: 85
   },
   { 
     id: "INS-740", 
@@ -54,7 +59,8 @@ const analyzedInspections = [
     risk: "Bajo", 
     scoreMosler: 22,
     threats: ["Incendio"],
-    status: "Controlado"
+    status: "Controlado",
+    progress: 100
   }
 ]
 
@@ -70,12 +76,35 @@ export default function GlobalAnalysisPage() {
             <SidebarTrigger />
             <h1 className="text-xl font-headline font-semibold">Motor de Análisis de Riesgos</h1>
           </div>
-          <Button variant="outline" size="sm" className="bg-primary/10 text-primary border-primary/20">
-            <BrainCircuit className="mr-2 h-4 w-4" /> Ejecutar Auditoría IA
+          <Button variant="outline" size="sm" className="bg-primary/10 text-primary border-primary/20" asChild>
+            <Link href="/inspections/new">
+              <BrainCircuit className="mr-2 h-4 w-4" /> Nueva Auditoría IA
+            </Link>
           </Button>
         </header>
         
-        <main className="flex-1 p-4 md:p-8 space-y-6">
+        <main className="flex-1 p-4 md:p-8 space-y-8">
+          {/* Banner de Metodología */}
+          <Card className="glass-panel border-white/5 bg-gradient-to-r from-primary/5 to-accent/5 overflow-hidden">
+            <CardContent className="p-6">
+              <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+                <div className="space-y-2">
+                  <h2 className="text-2xl font-headline font-bold">Metodología de 7 Pasos</h2>
+                  <p className="text-sm text-muted-foreground max-w-xl">
+                    Nuestro motor procesa activos, amenazas y vulnerabilidades mediante la Matriz Mosler mejorada para generar planes de acción estratégicos (Mitigación, Transferencia, Aceptación, Evitación).
+                  </p>
+                </div>
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5, 6, 7].map((s) => (
+                    <div key={s} className="w-8 h-8 rounded-full bg-primary/20 border border-primary/40 flex items-center justify-center text-[10px] font-bold text-primary">
+                      {s}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
             <Card className="glass-panel border-white/5">
               <CardHeader className="pb-2">
@@ -122,7 +151,7 @@ export default function GlobalAnalysisPage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0">
               <div>
                 <CardTitle>Historial de Evaluaciones Mosler</CardTitle>
-                <CardDescription>Consolidado de riesgos estimados (ER) por inspección finalizada.</CardDescription>
+                <CardDescription>Consolidado de riesgos estimados (ER) siguiendo el flujo de 7 pasos.</CardDescription>
               </div>
               <div className="flex items-center gap-2">
                 <div className="relative">
@@ -134,9 +163,6 @@ export default function GlobalAnalysisPage() {
                     onChange={(e) => setSearchTerm(e.target.value)}
                   />
                 </div>
-                <Button variant="outline" size="sm" className="h-8 border-white/10">
-                  <Filter className="h-3 w-3" />
-                </Button>
               </div>
             </CardHeader>
             <CardContent>
@@ -146,7 +172,7 @@ export default function GlobalAnalysisPage() {
                     <TableHead>Cliente / Inspección</TableHead>
                     <TableHead>Riesgo Mosler (ER)</TableHead>
                     <TableHead>Nivel Cualitativo</TableHead>
-                    <TableHead>Amenazas Principales</TableHead>
+                    <TableHead>Estado Metodología</TableHead>
                     <TableHead>Estado</TableHead>
                     <TableHead className="text-right">Análisis</TableHead>
                   </TableRow>
@@ -161,11 +187,9 @@ export default function GlobalAnalysisPage() {
                         </div>
                       </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-2">
-                          <Badge variant="secondary" className="font-mono bg-white/5">
-                            {ins.scoreMosler}
-                          </Badge>
-                        </div>
+                        <Badge variant="secondary" className="font-mono bg-white/5">
+                          {ins.scoreMosler}
+                        </Badge>
                       </TableCell>
                       <TableCell>
                         <Badge variant="outline" className={
@@ -177,12 +201,12 @@ export default function GlobalAnalysisPage() {
                         </Badge>
                       </TableCell>
                       <TableCell>
-                        <div className="flex flex-wrap gap-1">
-                          {ins.threats.map(t => (
-                            <span key={t} className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded border border-primary/20">
-                              {t}
-                            </span>
-                          ))}
+                        <div className="flex flex-col gap-1 w-32">
+                          <div className="flex justify-between text-[9px] font-bold uppercase tracking-tighter">
+                            <span>Fase {Math.ceil(ins.progress / 14)}/7</span>
+                            <span>{ins.progress}%</span>
+                          </div>
+                          <Progress value={ins.progress} className="h-1" />
                         </div>
                       </TableCell>
                       <TableCell>
@@ -204,38 +228,6 @@ export default function GlobalAnalysisPage() {
               </Table>
             </CardContent>
           </Card>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <Card className="glass-panel border-white/5">
-              <CardHeader>
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <Target className="h-4 w-4 text-primary" />
-                  Distribución de Amenazas Físicas
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="h-[200px] flex items-center justify-center text-muted-foreground italic text-xs">
-                Visualización de mapa térmico de amenazas disponible en versión Pro.
-              </CardContent>
-            </Card>
-            <Card className="glass-panel border-white/5">
-              <CardHeader>
-                <CardTitle className="text-sm flex items-center gap-2">
-                  <ShieldAlert className="h-4 w-4 text-accent" />
-                  Alertas de Vulnerabilidad Crítica
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 space-y-1">
-                  <p className="text-xs font-bold text-red-400">Punto Ciego Detectado - INS-741</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">Vulnerabilidad de alta criticidad en perímetro norte.</p>
-                </div>
-                <div className="p-3 rounded-lg bg-orange-500/10 border border-orange-500/20 space-y-1">
-                  <p className="text-xs font-bold text-orange-400">Fallo IDS Sector 4 - INS-742</p>
-                  <p className="text-[10px] text-muted-foreground leading-tight">Sensores magnéticos inactivos en muelle de carga.</p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
         </main>
       </SidebarInset>
     </SidebarProvider>
