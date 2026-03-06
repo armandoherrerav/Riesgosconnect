@@ -28,10 +28,15 @@ const MODULE_DATA = {
     { id: "p9", name: "Señalética de Seguridad", description: "Letreros de propiedad privada y zonas de peligro." },
     { id: "p10", name: "Prueba de Resistencia", description: "Inspección 360° con prueba física de integridad estructural." }
   ],
-  "Iluminación": [
-    { id: "i1", name: "Iluminación Perimetral", description: "Iluminación continua alrededor de los límites exteriores." },
-    { id: "i2", name: "Puntos de Entrada", description: "Iluminación específica en portones y puertas." },
-    { id: "i3", name: "Iluminación de Emergencia", description: "Funcionalidad de la iluminación de respaldo." }
+  "Iluminación de Seguridad": [
+    { id: "i1", name: "Niveles en Áreas Críticas", description: "Mínimo 20 lux recomendado en entradas, estacionamientos y perímetro." },
+    { id: "i2", name: "Cobertura Uniforme", description: "Ausencia de puntos ciegos o sombras significativas en el área protegida." },
+    { id: "i3", name: "Luces de Emergencia", description: "Prueba de funcionamiento de luces de respaldo y sistemas de corte de energía." },
+    { id: "i4", name: "Iluminación Perimetral", description: "Estado de reflectores LED, sensores de movimiento y proyectores exteriores." },
+    { id: "i5", name: "Estado de Luminarias", description: "Mantenimiento físico: lámparas fundidas, limpieza de lentes y daños estructurales." },
+    { id: "i6", name: "Accesos y Muelles", description: "Iluminación específica y funcional en puntos de carga, descarga y entradas peatonales." },
+    { id: "i7", name: "Control Automático", description: "Funcionamiento correcto de fotocélulas, temporizadores de encendido o domótica." },
+    { id: "i8", name: "Verificación Nocturna", description: "Simulación de condiciones de baja luz o auditoría de visibilidad nocturna real." }
   ],
   "Control de Acceso": [
     { id: "a1", name: "Registros de Entrada", description: "Validación de bitácoras para entrada de personal." },
