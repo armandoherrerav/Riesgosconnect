@@ -62,10 +62,17 @@ const MODULE_DATA = {
     { id: "sv9", name: "Tiempos de Respuesta", description: "Verificación de protocolos y tiempo de respuesta (máx. 5 min)." },
     { id: "sv10", name: "Mantenimiento Funcional", description: "Certificación de prueba funcional de todo el sistema electrónico." }
   ],
-  "Seguridad Privada Guardias": [
-    { id: "s1", name: "Protocolos de Reacción", description: "Conocimiento de procedimientos ante intrusión o crisis." },
-    { id: "s2", name: "Equipamiento", description: "Estado de radios, linternas y uniformes del personal." },
-    { id: "s3", name: "Rondas de Vigilancia", description: "Frecuencia y registro en puntos de control." }
+  "Personal de Seguridad (Fuerza de Guardias)": [
+    { id: "s1", name: "Capacitación y Entrenamiento (TH)", description: "Registros actualizados de capacitación (Nivel I y II, emergencias, uso de equipo)." },
+    { id: "s2", name: "Antecedentes y Contratación (TH)", description: "Verificación de antecedentes y cumplimiento de políticas de contratación." },
+    { id: "s3", name: "Pólizas de Seguro (TH)", description: "Pólizas de seguro vigentes del personal y responsabilidad civil." },
+    { id: "s4", name: "Manual de Puesto (Servicio)", description: "Consignas específicas actualizadas y firmadas por el personal de turno." },
+    { id: "s5", name: "Patrullajes y Supervisión (Servicio)", description: "Frecuencia y aleatoriedad de patrullajes (bitácoras con hora y ruta)." },
+    { id: "s6", name: "Equipo y Uniforme (Servicio)", description: "Estado y funcionamiento de radios, linternas, chalecos y uniformidad." },
+    { id: "s7", name: "Respuesta a Incidentes (Servicio)", description: "Conocimiento de procedimientos de respuesta y uso proporcional de la fuerza." },
+    { id: "s8", name: "Turnos y Cobertura (Servicio)", description: "Esquema de rotación de turnos y garantía de cobertura 24/7." },
+    { id: "s9", name: "Evaluación de Desempeño (Servicio)", description: "Supervisión directa en campo y métricas de desempeño operativo." },
+    { id: "s10", name: "Control de Áreas Sensibles (Servicio)", description: "Protocolos de acceso del personal de seguridad a zonas críticas y servidores." }
   ],
   "Incendios/Emergencias": [
     { id: "e1", name: "Extintores", description: "Carga vigente, acceso libre y señalización correcta." },
