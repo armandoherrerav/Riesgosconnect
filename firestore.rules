@@ -1,0 +1,159 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * CORE PHILOSOPHY
+     * This ruleset enforces a strict role-based and ownership-based security model designed for a professional inspection platform.
+     * It leverages extensive data denormalization to ensure that all authorization decisions are performant and independent, 
+     * avoiding costly cross-document lookups.
+     *
+     * DATA STRUCTURE
+     * - /inspectors/{userId}: Private profile data for each inspector.
+     * - /clients/{clientId}: Client records, shared with inspectors listed in the 'inspectorIds' array.
+     * - /clients/{clientId}/inspections/{inspectionId}: Hierarchical data for specific physical security audits.
+     * - /checklistModules: Global configuration and templates for inspection items.
+     * - /photos: Global repository for GPS-tagged evidence, linked via denormalized IDs.
+     *
+     * KEY SECURITY DECISIONS
+     * 1. Administrative Privileges: Granted via the presence of a document in the '/roles_admin' collection.
+     * 2. Shared Access: Clients are accessible only to the administrators or inspectors explicitly assigned to them.
+     * 3. Inspector Ownership: Inspections and their sub-resources (responses, risks, reports) are protected by 
+     *    verifying the 'inspectorId' field directly on the document against the authenticated user's UID.
+     * 4. Relational Integrity: On creation, documents must include valid links (IDs) that match their parent paths 
+     *    and the identity of the creator.
+     */
+
+    // --- Helper Functions ---
+
+    /** Checks if the user is authenticated. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** Checks if the user has a document in the roles_admin collection. */
+    function isAdmin() {
+      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    }
+
+    /** Checks if the provided UID matches the authenticated user. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** Checks if the provided ID matches the user and the document exists. */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** Checks if the user is the assigned inspector for a specific document. */
+    function isAssignedInspector(inspectorId) {
+      return isSignedIn() && request.auth.uid == inspectorId;
+    }
+
+    /** Checks if the user is the assigned inspector and the document exists. */
+    function isExistingAssignedInspector(inspectorId) {
+      return resource != null && isAssignedInspector(inspectorId);
+    }
+
+    /** Validates that a field is not being changed during an update. */
+    function isUnchanged(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // --- Collection Rules ---
+
+    /**
+     * @description Rules for inspector profiles. Users can only manage their own profile.
+     * @path /inspectors/{inspectorId}
+     * @allow Authenticated user matching the document ID (get, create, update).
+     * @deny Any user attempting to access or modify a profile that is not their own.
+     * @principle Enforces strict ownership via path-based UIDs.
+     */
+    match /inspectors/{inspectorId} {
+      allow get, list: if isOwner(inspectorId) || isAdmin();
+      allow create: if isOwner(inspectorId);
+      allow update: if isExistingOwner(inspectorId);
+      allow delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for the admin roles collection. Access is restricted to admins or self-check.
+     * @path /roles_admin/{adminUid}
+     * @allow Authenticated user checking their own role status or an existing admin.
+     * @deny Regular users attempting to list admins or create new admin records.
+     * @principle Implements Database Access Control (DBAC) via path existence.
+     */
+    match /roles_admin/{adminUid} {
+      allow get: if isOwner(adminUid) || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    /**
+     * @description Rules for client records. Shared with assigned inspectors via the 'inspectorIds' array.
+     * @path /clients/{clientId}
+     * @allow Admin or any inspector whose UID is present in the document's 'inspectorIds' field.
+     * @deny Unauthorized inspectors or unauthenticated users.
+     * @principle Shared access model using a membership array.
+     */
+    match /clients/{clientId} {
+      allow get, list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.inspectorIds);
+      allow create, update, delete: if isAdmin();
+
+      /**
+       * @description Hierarchical inspection data. Access is controlled by the denormalized 'inspectorId'.
+       * @path /clients/{clientId}/inspections/{inspectionId}
+       * @allow The assigned inspector (create, update) or Admin.
+       * @deny Mismatched inspectorId or unauthorized users.
+       * @principle Enforces relationship integrity and document ownership.
+       */
+      match /inspections/{inspectionId} {
+        allow get, list: if isAdmin() || (resource != null && isAssignedInspector(resource.data.inspectorId));
+        allow create: if isAdmin() || (request.resource.data.inspectorId == request.auth.uid && request.resource.data.clientId == clientId);
+        allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.inspectorId) && isUnchanged('inspectorId') && isUnchanged('clientId'));
+        allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.inspectorId);
+
+        // Sub-collections of Inspections (Responses, Vulnerabilities, Risks, Recommendations, Reports)
+        // All use the same denormalized authorization pattern for performance.
+        match /{subCollection}/{docId} {
+          allow get, list: if isAdmin() || (resource != null && isAssignedInspector(resource.data.inspectorId));
+          allow create: if isAdmin() || (request.resource.data.inspectorId == request.auth.uid && request.resource.data.inspectionId == inspectionId);
+          allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.inspectorId) && isUnchanged('inspectorId') && isUnchanged('inspectionId'));
+          allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.inspectorId);
+        }
+      }
+    }
+
+    /**
+     * @description Global checklist modules and items. Read-only for inspectors, writable by admins.
+     * @path /checklistModules/{moduleId}
+     * @allow Any authenticated user (get, list).
+     * @deny Modification by non-admin users.
+     * @principle Provides public templates with restricted authoring.
+     */
+    match /checklistModules/{moduleId} {
+      allow get, list: if isSignedIn();
+      allow create, update, delete: if isAdmin();
+
+      match /items/{itemId} {
+        allow get, list: if isSignedIn();
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    /**
+     * @description Global photo repository. Metadata includes denormalized ownership and inspection context.
+     * @path /photos/{photoId}
+     * @allow The uploader (inspector), admins, or anyone authorized via denormalized inspection link.
+     * @deny Access by users not involved in the associated inspection.
+     * @principle Decentralized storage with ownership and relational metadata.
+     */
+    match /photos/{photoId} {
+      allow get, list: if isAdmin() || (resource != null && (isAssignedInspector(resource.data.uploadedByInspectorId) || isAssignedInspector(resource.data.inspectorId)));
+      allow create: if isSignedIn() && request.resource.data.uploadedByInspectorId == request.auth.uid;
+      allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.uploadedByInspectorId) && isUnchanged('uploadedByInspectorId'));
+      allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.uploadedByInspectorId);
+    }
+  }
+}
