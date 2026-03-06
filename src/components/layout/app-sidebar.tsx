@@ -32,7 +32,7 @@ export function AppSidebar() {
   const items = [
     { title: "Panel de Control", icon: LayoutDashboard, url: "/dashboard" },
     { title: "Nueva Inspección", icon: PlusCircle, url: "/inspections/new" },
-    { title: "Historial de Datos", icon: ClipboardCheck, url: "/inspections" },
+    { title: "Reportes y Seguimiento", icon: FileText, url: "/reports" },
     { title: "Clientes", icon: Users, url: "/clients" },
     { title: "Mapa del Sitio", icon: MapPin, url: "/map" },
   ]
@@ -55,7 +55,7 @@ export function AppSidebar() {
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton 
                 asChild 
-                isActive={pathname === item.url}
+                isActive={pathname === item.url || pathname.startsWith(item.url + '/')}
                 tooltip={item.title}
                 className="hover:bg-primary/10 hover:text-primary"
               >
@@ -70,10 +70,10 @@ export function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu className="px-2">
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Reportes" className="hover:bg-accent/10 hover:text-accent">
-              <Link href="/reports">
-                <FileText className="h-5 w-5" />
-                <span>Reportes</span>
+            <SidebarMenuButton asChild tooltip="Historial de Datos" className="hover:bg-accent/10 hover:text-accent">
+              <Link href="/inspections">
+                <ClipboardCheck className="h-5 w-5" />
+                <span>Historial de Datos</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
