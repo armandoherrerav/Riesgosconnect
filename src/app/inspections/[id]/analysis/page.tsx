@@ -33,13 +33,19 @@ import {
   Trash2,
   Calendar,
   Download,
-  FileSearch
+  FileSearch,
+  CheckCircle2,
+  BarChart3,
+  TrendingUp,
+  MapPin,
+  Info
 } from 'lucide-react';
 import { RiskMatrix5x5 } from '@/components/analysis/risk-matrix-5x5';
 import { useState, useEffect } from 'react';
 import { analyzeRisk, type AnalyzeRiskOutput } from '@/ai/flows/analyze-risk';
 import { generateRecommendations, type GenerateRecommendationsOutput } from '@/ai/flows/generate-recommendations';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 interface Asset {
   id: string;
@@ -59,6 +65,7 @@ interface Threat {
 export default function AnalysisPage() {
   const { id } = useParams();
   const router = useRouter();
+  const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [activeStep, setActiveStep] = useState(0);
   const [analysis, setAnalysis] = useState<AnalyzeRiskOutput | null>(null);
@@ -83,6 +90,7 @@ export default function AnalysisPage() {
   ]);
 
   const [customThreat, setCustomThreat] = useState("");
+  const [customAsset, setCustomAsset] = useState("");
 
   useEffect(() => {
     async function runAnalysis() {
@@ -116,17 +124,26 @@ export default function AnalysisPage() {
   }, [id]);
 
   const steps = [
-    { title: "1. Activos", icon: Target },
-    { title: "2. Amenazas", icon: ShieldAlert },
-    { title: "3. Hallazgos", icon: AlertCircle },
-    { title: "4. Controles", icon: ShieldCheck },
-    { title: "5. Impacto 5x5", icon: Activity },
-    { title: "6. Matriz Mosler", icon: BrainCircuit },
-    { title: "7. Recomendaciones", icon: Zap },
+    { title: "1. Activos", icon: Target, desc: "Identificación de activos críticos" },
+    { title: "2. Amenazas", icon: ShieldAlert, desc: "Amenazas físicas detectadas" },
+    { title: "3. Vulnerabilidades", icon: AlertCircle, desc: "Hallazgos de campo" },
+    { title: "4. Controles", icon: ShieldCheck, desc: "Eficacia de medidas actuales" },
+    { title: "5. Matriz 5x5", icon: Activity, desc: "Impacto vs Probabilidad" },
+    { title: "6. Mosler", icon: BrainCircuit, desc: "Cálculo técnico de Riesgo" },
+    { title: "7. Plan Acción", icon: Zap, desc: "Recomendaciones finales" },
   ];
 
   const handleToggleAsset = (id: string) => {
     setAssets(assets.map(a => a.id === id ? { ...a, selected: !a.selected } : a));
+  };
+
+  const handleAddAsset = () => {
+    if (customAsset.trim()) {
+      const newAsset = { id: Math.random().toString(), label: customAsset, icon: Building2, desc: "Activo personalizado añadido por el auditor.", selected: true };
+      setAssets([...assets, newAsset]);
+      setCustomAsset("");
+      toast({ title: "Activo añadido", description: "El nuevo activo crítico ha sido registrado." });
+    }
   };
 
   const handleToggleThreat = (id: string) => {
@@ -138,6 +155,7 @@ export default function AnalysisPage() {
       const newThreat = { id: Math.random().toString(), label: customThreat, icon: AlertTriangle, selected: true };
       setThreats([...threats, newThreat]);
       setCustomThreat("");
+      toast({ title: "Amenaza añadida", description: "Se ha registrado una nueva amenaza potencial." });
     }
   };
 
@@ -170,8 +188,8 @@ export default function AnalysisPage() {
           <BrainCircuit className="absolute inset-0 m-auto h-12 w-12 text-primary animate-pulse" />
         </div>
         <div className="text-center space-y-4 px-4">
-          <h2 className="text-2xl font-headline font-bold text-primary">Análisis de Riesgos Físicos</h2>
-          <p className="text-sm text-muted-foreground animate-pulse">Calculando Matriz Mosler y 5x5...</p>
+          <h2 className="text-2xl font-headline font-bold text-primary">Motor de Análisis Técnico</h2>
+          <p className="text-sm text-muted-foreground animate-pulse tracking-widest uppercase">Procesando Metodología Mosler...</p>
         </div>
       </div>
     );
@@ -185,135 +203,229 @@ export default function AnalysisPage() {
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <div className="flex flex-col">
-              <h1 className="text-lg font-headline font-semibold">Motor de Análisis de Riesgos</h1>
-              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">Basado en Inspección {id}</p>
+              <h1 className="text-lg font-headline font-semibold">Análisis de Riesgos Profesionales</h1>
+              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">Certificación de Auditoría {id}</p>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button variant="outline" size="sm" onClick={() => router.push(`/inspections/${id}/report`)} className="border-white/10">
-              <FileSearch className="mr-2 h-4 w-4" /> Inspección
+          <div className="flex items-center gap-3">
+            <Button variant="outline" size="sm" onClick={() => router.push(`/inspections/${id}/report`)} className="border-white/10 hidden md:flex">
+              <FileSearch className="mr-2 h-4 w-4" /> Inspección Campo
             </Button>
-            <Button size="sm" onClick={() => router.push(`/inspections/${id}/analysis-report`)} className="bg-primary text-primary-foreground shadow-lg shadow-primary/20">
-              <FileText className="mr-2 h-4 w-4" />
-              Reporte de Análisis PDF
+            <Button 
+              size="sm" 
+              onClick={() => router.push(`/inspections/${id}/analysis-report`)} 
+              className="bg-primary text-primary-foreground shadow-lg shadow-primary/30 font-bold px-6"
+            >
+              <Download className="mr-2 h-4 w-4" />
+              Generar Reporte de Análisis PDF
             </Button>
           </div>
         </header>
 
-        <main className="p-6 md:p-10 space-y-10 max-w-7xl mx-auto w-full">
-          <div className="grid grid-cols-7 gap-2">
-            {steps.map((step, idx) => (
-              <button
-                key={idx}
-                onClick={() => setActiveStep(idx)}
-                className={cn(
-                  "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all",
-                  activeStep === idx 
-                    ? "bg-primary/10 border-primary text-primary shadow-lg shadow-primary/5" 
-                    : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
-                )}
-              >
-                <step.icon className={cn("h-5 w-5", activeStep === idx ? "text-primary" : "text-muted-foreground")} />
-                <span className="text-[9px] font-bold uppercase tracking-tighter text-center hidden md:block">{step.title}</span>
-              </button>
-            ))}
+        <main className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto w-full">
+          {/* Navegación por Pasos Metodológicos */}
+          <div className="bg-card/40 border border-white/5 p-2 rounded-2xl">
+            <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
+              {steps.map((step, idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setActiveStep(idx)}
+                  className={cn(
+                    "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all relative overflow-hidden group",
+                    activeStep === idx 
+                      ? "bg-primary/10 border-primary text-primary shadow-lg shadow-primary/10" 
+                      : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
+                  )}
+                >
+                  <step.icon className={cn("h-5 w-5", activeStep === idx ? "text-primary" : "text-muted-foreground group-hover:scale-110 transition-transform")} />
+                  <span className="text-[9px] font-bold uppercase tracking-tighter text-center hidden md:block">{step.title}</span>
+                  {activeStep === idx && <div className="absolute bottom-0 left-0 w-full h-1 bg-primary" />}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="grid gap-8">
+          <div className="min-h-[500px] animate-in fade-in duration-500">
+            {/* CABECERA DEL PASO ACTUAL */}
+            <div className="mb-6 space-y-1">
+              <h2 className="text-2xl font-headline font-bold text-foreground">{steps[activeStep].title.split('. ')[1]}</h2>
+              <p className="text-sm text-muted-foreground">{steps[activeStep].desc}</p>
+            </div>
+
             {activeStep === 0 && (
-              <Card className="glass-panel border-white/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-primary">
-                    <Target className="h-5 w-5" /> 1. Activos Críticos
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-4 gap-4">
-                  {assets.map((asset) => (
-                    <div 
-                      key={asset.id} 
-                      onClick={() => handleToggleAsset(asset.id)}
-                      className={cn(
-                        "p-4 rounded-xl border transition-all cursor-pointer space-y-2 group",
-                        asset.selected ? "bg-primary/10 border-primary/50" : "bg-white/5 border-white/5 opacity-60"
-                      )}
-                    >
-                      <asset.icon className={cn("h-6 w-6", asset.selected ? "text-primary" : "text-muted-foreground")} />
-                      <h4 className="font-bold">{asset.label}</h4>
-                      <p className="text-[10px] text-muted-foreground leading-tight">{asset.desc}</p>
-                      <Checkbox checked={asset.selected} className="mt-2" />
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+              <div className="space-y-6">
+                <Card className="glass-panel border-white/5">
+                  <CardContent className="p-6 grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    {assets.map((asset) => (
+                      <div 
+                        key={asset.id} 
+                        onClick={() => handleToggleAsset(asset.id)}
+                        className={cn(
+                          "p-5 rounded-2xl border transition-all cursor-pointer space-y-3 group relative overflow-hidden",
+                          asset.selected ? "bg-primary/10 border-primary/40" : "bg-white/5 border-white/5 opacity-60 hover:opacity-100"
+                        )}
+                      >
+                        <div className={cn("w-10 h-10 rounded-xl flex items-center justify-center mb-2", asset.selected ? "bg-primary/20 text-primary" : "bg-white/5 text-muted-foreground")}>
+                          <asset.icon className="h-5 w-5" />
+                        </div>
+                        <h4 className="font-bold text-sm tracking-tight">{asset.label}</h4>
+                        <p className="text-[10px] text-muted-foreground leading-relaxed">{asset.desc}</p>
+                        <Checkbox checked={asset.selected} className="absolute top-4 right-4" />
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+                <div className="flex gap-4 p-6 rounded-2xl bg-white/5 border border-white/5 items-center">
+                  <Input 
+                    placeholder="Añadir otro activo crítico (ej: Flota Vehicular, Maquinaria...)" 
+                    className="bg-transparent border-white/10"
+                    value={customAsset}
+                    onChange={(e) => setCustomAsset(e.target.value)}
+                  />
+                  <Button size="sm" onClick={handleAddAsset} className="bg-primary/20 text-primary border border-primary/20">
+                    <Plus className="h-4 w-4 mr-2" /> Añadir Activo
+                  </Button>
+                </div>
+              </div>
             )}
 
             {activeStep === 1 && (
-              <Card className="glass-panel border-white/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2 text-accent">
-                    <ShieldAlert className="h-5 w-5" /> 2. Amenazas Físicas
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="space-y-6">
+                <Card className="glass-panel border-white/5">
+                  <CardContent className="p-6 grid grid-cols-2 md:grid-cols-4 gap-4">
                     {threats.map((threat) => (
                       <div 
                         key={threat.id} 
                         onClick={() => handleToggleThreat(threat.id)}
                         className={cn(
                           "p-4 rounded-xl border flex items-center gap-3 transition-all cursor-pointer group",
-                          threat.selected ? "bg-accent/10 border-accent/50" : "bg-white/5 border-white/5 opacity-60"
+                          threat.selected ? "bg-accent/10 border-accent/40" : "bg-white/5 border-white/5 opacity-60"
                         )}
                       >
                         <threat.icon className={cn("h-5 w-5", threat.selected ? "text-accent" : "text-muted-foreground")} />
-                        <span className="text-sm font-medium">{threat.label}</span>
+                        <span className="text-xs font-semibold uppercase tracking-tighter">{threat.label}</span>
                         <Checkbox checked={threat.selected} className="ml-auto" />
                       </div>
                     ))}
-                  </div>
-                  <div className="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/10">
-                    <Input 
-                      placeholder="Añadir amenaza personalizada..." 
-                      className="bg-transparent border-white/20"
-                      value={customThreat}
-                      onChange={(e) => setCustomThreat(e.target.value)}
-                    />
-                    <Button variant="outline" size="sm" onClick={handleAddThreat}>
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                  </div>
+                  </CardContent>
+                </Card>
+                <div className="flex gap-4 p-6 rounded-2xl bg-white/5 border border-white/5 items-center">
+                  <Input 
+                    placeholder="Añadir amenaza personalizada (ej: Espionaje, Ciber-ataque...)" 
+                    className="bg-transparent border-white/10"
+                    value={customThreat}
+                    onChange={(e) => setCustomThreat(e.target.value)}
+                  />
+                  <Button size="sm" onClick={handleAddThreat} variant="outline" className="border-accent/20 text-accent">
+                    <Plus className="h-4 w-4 mr-2" /> Añadir Amenaza
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {activeStep === 2 && (
+              <Card className="glass-panel border-white/5">
+                <CardHeader>
+                  <CardTitle className="text-lg">Vulnerabilidades de Campo</CardTitle>
+                  <CardDescription>Hallazgos detectados automáticamente desde la inspección previa.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {analysis?.analyzedVulnerabilities.map((v) => (
+                    <div key={v.vulnerabilityId} className="flex items-start gap-4 p-4 rounded-xl bg-white/5 border border-white/5">
+                      <div className="w-8 h-8 rounded-lg bg-red-500/20 flex items-center justify-center shrink-0">
+                        <ShieldAlert className="h-4 w-4 text-red-500" />
+                      </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-bold text-sm">{v.name}</h4>
+                          <Badge variant="outline" className="text-[9px] uppercase">{v.mosler.riskLevel}</Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground">Módulo: {v.name.split(' ')[0]}</p>
+                      </div>
+                      <Button variant="ghost" size="icon" className="ml-auto text-muted-foreground hover:text-red-500">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ))}
+                  <Button variant="outline" className="w-full border-dashed border-white/10 text-muted-foreground text-xs py-8">
+                    <Plus className="mr-2 h-4 w-4" /> Añadir Vulnerabilidad Manual (Detección de Auditor)
+                  </Button>
                 </CardContent>
               </Card>
             )}
 
-            {activeStep === 5 && (
-              <Card className="glass-panel border-white/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <BrainCircuit className="h-5 w-5 text-accent" /> 6. Matriz Mosler (Cálculo ER)
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-8">
-                  {analysis?.analyzedVulnerabilities.map((v) => (
-                    <div key={v.vulnerabilityId} className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-6">
-                      <div className="flex justify-between items-center border-b border-white/5 pb-4">
-                        <h4 className="font-bold text-primary">{v.name}</h4>
-                        <Badge variant="secondary" className="bg-primary/20 text-primary">ER Mosler: {v.mosler.ER}</Badge>
+            {activeStep === 4 && (
+              <div className="grid md:grid-cols-2 gap-8 items-center">
+                <div className="bg-white/5 border border-white/5 p-8 rounded-3xl">
+                  <RiskMatrix5x5 probability={4} impact={4} />
+                </div>
+                <Card className="glass-panel border-white/5 h-full">
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <TrendingUp className="h-5 w-5 text-accent" /> Resumen de Severidad
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <span>Probabilidad Acumulada</span>
+                        <span className="text-red-500">ALTA (4/5)</span>
                       </div>
-                      
-                      <div className="grid md:grid-cols-3 gap-8">
+                      <Progress value={80} className="h-2" />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex justify-between text-xs font-bold uppercase tracking-widest text-muted-foreground">
+                        <span>Impacto Acumulado</span>
+                        <span className="text-red-500">SEVERO (4/5)</span>
+                      </div>
+                      <Progress value={80} className="h-2" />
+                    </div>
+                    <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20">
+                      <p className="text-xs text-red-400 leading-relaxed font-medium">
+                        La zona roja indica que el control actual es insuficiente ante la probabilidad de ocurrencia. Se requiere acción inmediata en el perímetro norte.
+                      </p>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
+
+            {activeStep === 5 && (
+              <div className="space-y-8">
+                {analysis?.analyzedVulnerabilities.map((v) => (
+                  <Card key={v.vulnerabilityId} className="glass-panel border-white/5 overflow-hidden">
+                    <div className="bg-primary/5 p-4 flex justify-between items-center border-b border-white/5">
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-primary/20 flex items-center justify-center">
+                          <BrainCircuit className="h-5 w-5 text-primary" />
+                        </div>
+                        <div>
+                          <h4 className="font-bold text-lg tracking-tight">{v.name}</h4>
+                          <p className="text-[10px] text-muted-foreground uppercase font-bold tracking-widest">Matriz Mosler / Evaluación ER</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] text-muted-foreground uppercase font-bold">Riesgo Estimado (ER)</p>
+                        <span className="text-3xl font-black text-primary">{v.mosler.ER}</span>
+                      </div>
+                    </div>
+                    <CardContent className="p-8">
+                      <div className="grid md:grid-cols-3 gap-12">
                         {[
-                          { label: "F (Función)", key: 'F', val: v.mosler.F },
-                          { label: "S (Sustitución)", key: 'S', val: v.mosler.S },
-                          { label: "P (Profundidad)", key: 'P', val: v.mosler.P },
-                          { label: "E (Extensión)", key: 'E', val: v.mosler.E },
-                          { label: "A (Agresión)", key: 'A', val: v.mosler.A },
-                          { label: "V (Vulnerabilidad)", key: 'V', val: v.mosler.V },
+                          { label: "F (Función)", key: 'F', val: v.mosler.F, desc: "Daño a la operatividad" },
+                          { label: "S (Sustitución)", key: 'S', val: v.mosler.S, desc: "Dificultad de reemplazo" },
+                          { label: "P (Profundidad)", key: 'P', val: v.mosler.P, desc: "Impacto psicológico" },
+                          { label: "E (Extensión)", key: 'E', val: v.mosler.E, desc: "Alcance físico" },
+                          { label: "A (Agresión)", key: 'A', val: v.mosler.A, desc: "Probabilidad de ataque" },
+                          { label: "V (Vulnerabilidad)", key: 'V', val: v.mosler.V, desc: "Debilidad del control" },
                         ].map((c) => (
-                          <div key={c.key} className="space-y-3">
-                            <div className="flex justify-between text-[10px] uppercase font-bold text-muted-foreground">
-                              <span>{c.label}</span>
-                              <span className="text-accent">{c.val}</span>
+                          <div key={c.key} className="space-y-4 group">
+                            <div className="flex justify-between items-end">
+                              <div className="space-y-1">
+                                <span className="text-xs font-bold text-foreground group-hover:text-primary transition-colors">{c.label}</span>
+                                <p className="text-[10px] text-muted-foreground">{c.desc}</p>
+                              </div>
+                              <span className="text-xl font-mono font-bold text-accent">{c.val}</span>
                             </div>
                             <Slider 
                               value={[c.val]} 
@@ -321,66 +433,100 @@ export default function AnalysisPage() {
                               max={5} 
                               step={1}
                               onValueChange={([val]) => updateMoslerValue(v.vulnerabilityId, c.key as any, val)}
+                              className="cursor-pointer"
                             />
                           </div>
                         ))}
                       </div>
 
-                      <div className="grid grid-cols-5 gap-2 pt-4 text-center border-t border-white/5">
-                        <div className="flex flex-col"><span className="text-[9px] uppercase">I (FxS)</span><span className="text-sm">{v.mosler.I}</span></div>
-                        <div className="flex flex-col"><span className="text-[9px] uppercase">D (PxE)</span><span className="text-sm">{v.mosler.D}</span></div>
-                        <div className="flex flex-col"><span className="text-[9px] uppercase">C (I+D)</span><span className="text-sm">{v.mosler.C}</span></div>
-                        <div className="flex flex-col"><span className="text-[9px] uppercase">PR (AxV)</span><span className="text-sm">{v.mosler.PR}</span></div>
-                        <div className="flex flex-col"><span className="text-[9px] uppercase font-bold text-primary">Riesgo Final (ER)</span><span className="text-lg font-bold">{v.mosler.ER}</span></div>
+                      <div className="grid grid-cols-5 gap-4 pt-10 mt-10 border-t border-white/5 text-center">
+                        <div className="p-3 rounded-xl bg-white/5 space-y-1">
+                          <span className="text-[9px] uppercase font-bold text-muted-foreground">I (FxS)</span>
+                          <p className="text-lg font-bold">{v.mosler.I}</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/5 space-y-1">
+                          <span className="text-[9px] uppercase font-bold text-muted-foreground">D (PxE)</span>
+                          <p className="text-lg font-bold">{v.mosler.D}</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/5 space-y-1">
+                          <span className="text-[9px] uppercase font-bold text-muted-foreground">C (I+D)</span>
+                          <p className="text-lg font-bold">{v.mosler.C}</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-white/5 space-y-1">
+                          <span className="text-[9px] uppercase font-bold text-muted-foreground">PR (AxV)</span>
+                          <p className="text-lg font-bold">{v.mosler.PR}</p>
+                        </div>
+                        <div className="p-3 rounded-xl bg-primary/20 border border-primary/30 space-y-1">
+                          <span className="text-[9px] uppercase font-bold text-primary">Nivel ER</span>
+                          <p className="text-lg font-black text-primary">{v.mosler.riskLevel}</p>
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
             )}
 
             {activeStep === 6 && (
-              <Card className="glass-panel border-white/5">
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Zap className="h-5 w-5 text-accent" /> 7. Plan de Acción Estratégico
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="grid md:grid-cols-2 gap-4">
-                  {recommendations?.recommendations.map((rec, idx) => (
-                    <div key={idx} className="p-6 rounded-2xl bg-white/5 border border-white/5 space-y-4">
-                      <div className="flex justify-between">
-                        <Badge variant="secondary" className="bg-primary/20 text-primary">{rec.strategy}</Badge>
-                        <Badge variant="outline" className="text-[9px] uppercase">Prioridad: {rec.priority}</Badge>
+              <div className="grid md:grid-cols-2 gap-6">
+                {recommendations?.recommendations.map((rec, idx) => (
+                  <Card key={idx} className="glass-panel border-white/5 hover:border-accent/30 transition-all group">
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <Badge variant="secondary" className="bg-accent/10 text-accent border-accent/20 uppercase text-[9px]">{rec.strategy}</Badge>
+                      <Badge variant="outline" className="text-[8px] opacity-60">PRIORIDAD: {rec.priority}</Badge>
+                    </CardHeader>
+                    <CardContent className="space-y-4 pt-4">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-accent/20 flex items-center justify-center shrink-0">
+                          <Zap className="h-4 w-4 text-accent" />
+                        </div>
+                        <div className="space-y-1">
+                          <h4 className="font-bold group-hover:text-accent transition-colors">{rec.title}</h4>
+                          <p className="text-xs text-muted-foreground leading-relaxed">{rec.description}</p>
+                        </div>
                       </div>
-                      <h4 className="font-bold">{rec.title}</h4>
-                      <p className="text-sm text-muted-foreground">{rec.description}</p>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
+                      <div className="flex justify-between items-center pt-2 border-t border-white/5">
+                        <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
+                          <Calendar className="h-3 w-3" />
+                          Sugerido: 30 días
+                        </div>
+                        <Badge variant="ghost" className="text-[9px] bg-white/5 uppercase">Esfuerzo: {rec.estimatedEffort}</Badge>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+                <Button variant="outline" className="h-full border-dashed border-white/10 text-muted-foreground flex flex-col gap-2 p-8 bg-white/5">
+                  <Plus className="h-6 w-6" />
+                  <span className="text-xs uppercase font-bold">Añadir Recomendación Manual</span>
+                </Button>
+              </div>
             )}
-            
-            {/* Otros pasos (Hallazgos, Controles, 5x5) implementados similarmente... */}
           </div>
 
-          <div className="flex justify-between items-center pt-8">
+          {/* NAVEGACIÓN INFERIOR */}
+          <div className="flex justify-between items-center pt-12 border-t border-white/5">
             <Button 
-              variant="outline" 
+              variant="ghost" 
               onClick={() => setActiveStep(prev => Math.max(0, prev - 1))}
               disabled={activeStep === 0}
+              className="text-muted-foreground"
             >
-              Anterior
+              Regresar
             </Button>
-            {activeStep < 6 ? (
-              <Button onClick={() => setActiveStep(prev => Math.min(6, prev + 1))}>
-                Siguiente <ChevronRight className="ml-2 h-4 w-4" />
-              </Button>
-            ) : (
-              <Button className="bg-accent text-accent-foreground" onClick={() => router.push(`/inspections/${id}/analysis-report`)}>
-                <Download className="mr-2 h-4 w-4" /> Generar PDF de Análisis Técnico
-              </Button>
-            )}
+            <div className="flex gap-4">
+              {activeStep < 6 ? (
+                <Button onClick={() => setActiveStep(prev => Math.min(6, prev + 1))} className="px-8 bg-primary shadow-lg shadow-primary/20">
+                  Siguiente Paso <ChevronRight className="ml-2 h-4 w-4" />
+                </Button>
+              ) : (
+                <Button 
+                  className="bg-accent text-accent-foreground px-10 shadow-lg shadow-accent/20 font-bold" 
+                  onClick={() => router.push(`/inspections/${id}/analysis-report`)}
+                >
+                  <Download className="mr-2 h-4 w-4" /> Finalizar y Generar Reporte Técnico
+                </Button>
+              )}
+            </div>
           </div>
         </main>
       </SidebarInset>
