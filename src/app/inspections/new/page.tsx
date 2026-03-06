@@ -8,10 +8,10 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ModuleSection } from "@/components/inspection/module-section"
 import { Save, BrainCircuit, ArrowRight, ChevronLeft } from "lucide-react"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 
 const MODULE_DATA = {
   "Perimeter": [
@@ -38,9 +38,17 @@ export default function NewInspection() {
   const [formData, setFormData] = useState<any>({
     clientName: "",
     location: "",
-    inspectionId: `INS-${Math.floor(Math.random() * 900) + 100}`,
+    inspectionId: "", // Inicializado vacío para evitar mismatch de hidratación
     modules: {}
   })
+
+  // Generar el ID aleatorio solo en el cliente después del montaje
+  useEffect(() => {
+    setFormData((prev: any) => ({
+      ...prev,
+      inspectionId: `INS-${Math.floor(Math.random() * 900) + 100}`
+    }))
+  }, [])
 
   const handleUpdate = (module: string, itemId: string, data: any) => {
     setFormData((prev: any) => ({
@@ -73,7 +81,9 @@ export default function NewInspection() {
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-white/5 sticky top-0 bg-background/80 backdrop-blur-md z-20">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <h1 className="text-xl font-headline font-semibold">New Inspection: {formData.inspectionId}</h1>
+            <h1 className="text-xl font-headline font-semibold">
+              New Inspection: {formData.inspectionId || "..."}
+            </h1>
           </div>
           <div className="flex items-center gap-3">
             <Button variant="outline" size="sm" className="hidden md:flex">
