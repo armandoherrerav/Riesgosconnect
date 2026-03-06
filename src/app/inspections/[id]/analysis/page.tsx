@@ -214,7 +214,7 @@ export default function AnalysisPage() {
             <Button 
               size="sm" 
               onClick={() => router.push(`/inspections/${id}/analysis-report`)} 
-              className="bg-primary text-primary-foreground shadow-lg shadow-primary/30 font-bold px-6"
+              className="bg-primary text-primary-foreground shadow-lg shadow-primary/30 font-bold px-6 border-none"
             >
               <Download className="mr-2 h-4 w-4" />
               Generar Reporte de Análisis PDF
@@ -224,21 +224,21 @@ export default function AnalysisPage() {
 
         <main className="p-4 md:p-8 space-y-8 max-w-7xl mx-auto w-full">
           {/* Navegación por Pasos Metodológicos */}
-          <div className="bg-card/40 border border-white/5 p-2 rounded-2xl">
-            <div className="grid grid-cols-4 md:grid-cols-7 gap-2">
+          <div className="bg-card/40 border border-white/5 p-2 rounded-2xl overflow-hidden">
+            <div className="flex overflow-x-auto no-scrollbar md:grid md:grid-cols-7 gap-2">
               {steps.map((step, idx) => (
                 <button
                   key={idx}
                   onClick={() => setActiveStep(idx)}
                   className={cn(
-                    "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all relative overflow-hidden group",
+                    "flex flex-col items-center gap-2 p-3 rounded-xl border transition-all relative overflow-hidden group min-w-[100px] flex-shrink-0",
                     activeStep === idx 
                       ? "bg-primary/10 border-primary text-primary shadow-lg shadow-primary/10" 
                       : "bg-white/5 border-white/5 text-muted-foreground hover:bg-white/10"
                   )}
                 >
                   <step.icon className={cn("h-5 w-5", activeStep === idx ? "text-primary" : "text-muted-foreground group-hover:scale-110 transition-transform")} />
-                  <span className="text-[9px] font-bold uppercase tracking-tighter text-center hidden md:block">{step.title}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-tighter text-center">{step.title.split('. ')[1]}</span>
                   {activeStep === idx && <div className="absolute bottom-0 left-0 w-full h-1 bg-primary" />}
                 </button>
               ))}
@@ -515,12 +515,12 @@ export default function AnalysisPage() {
             </Button>
             <div className="flex gap-4">
               {activeStep < 6 ? (
-                <Button onClick={() => setActiveStep(prev => Math.min(6, prev + 1))} className="px-8 bg-primary shadow-lg shadow-primary/20">
+                <Button onClick={() => setActiveStep(prev => Math.min(6, prev + 1))} className="px-8 bg-primary shadow-lg shadow-primary/20 border-none">
                   Siguiente Paso <ChevronRight className="ml-2 h-4 w-4" />
                 </Button>
               ) : (
                 <Button 
-                  className="bg-accent text-accent-foreground px-10 shadow-lg shadow-accent/20 font-bold" 
+                  className="bg-accent text-accent-foreground px-10 shadow-lg shadow-accent/20 font-bold border-none" 
                   onClick={() => router.push(`/inspections/${id}/analysis-report`)}
                 >
                   <Download className="mr-2 h-4 w-4" /> Finalizar y Generar Reporte Técnico
