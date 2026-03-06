@@ -87,9 +87,16 @@ const MODULE_DATA = {
     { id: "e10", name: "Coordinación Externa", description: "Planes de contingencia y coordinación con bomberos y policía nacional." }
   ],
   "Gestión Documental": [
-    { id: "g1", name: "Bitácoras de Mantenimiento", description: "Registros de servicios preventivos a equipos de seguridad." },
-    { id: "g2", name: "Planes de Contingencia", description: "Documentación actualizada y disponible para el personal." },
-    { id: "g3", name: "Seguros y Permisos", description: "Vigencia de pólizas de riesgo y permisos de operación." }
+    { id: "g1", name: "Manuales y Procedimientos", description: "Manuales de procedimientos y órdenes generales actualizadas." },
+    { id: "g2", name: "Reportes de Incidentes", description: "Reportes de incidentes y registros de mantenimiento (últimos 12 meses)." },
+    { id: "g3", name: "Antecedentes y Contratación", description: "Políticas de verificación de antecedentes y contratación." },
+    { id: "g4", name: "Cumplimiento Normativo", description: "Cumplimiento de normas locales, ISO 31000 y protección de datos." },
+    { id: "g5", name: "Privacidad y Videovigilancia", description: "Privacidad en videovigilancia (avisos legales y consentimiento)." },
+    { id: "g6", name: "Registro de Mantenimiento Sistemas", description: "Registro de mantenimiento de todos los sistemas de seguridad." },
+    { id: "g7", name: "Seguimiento de Recomendaciones", description: "Evaluación de riesgos anterior y seguimiento de recomendaciones previas." },
+    { id: "g8", name: "Activos Críticos Protegidos", description: "Documentación de activos críticos protegidos." },
+    { id: "g9", name: "Continuidad del Negocio", description: "Plan de continuidad del negocio y respaldo de información física." },
+    { id: "g10", name: "Auditoría Interna", description: "Auditoría interna de cumplimiento (última revisión)." }
   ]
 }
 
