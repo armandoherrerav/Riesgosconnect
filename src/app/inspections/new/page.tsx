@@ -38,10 +38,17 @@ const MODULE_DATA = {
     { id: "i7", name: "Control Automático", description: "Funcionamiento correcto de fotocélulas, temporizadores de encendido o domótica." },
     { id: "i8", name: "Verificación Nocturna", description: "Simulación de condiciones de baja luz o auditoría de visibilidad nocturna real." }
   ],
-  "Control de Acceso": [
-    { id: "a1", name: "Registros de Entrada", description: "Validación de bitácoras para entrada de personal." },
-    { id: "a2", name: "Sistemas Biométricos", description: "Estado y precisión del hardware biométrico." },
-    { id: "a3", name: "Gestión de Visitantes", description: "Proceso para registrar personas ajenas a la empresa." }
+  "Control de Acceso y Credencialización": [
+    { id: "a1", name: "Sistema de Credencialización", description: "Evaluación de tarjetas, biometría, código QR y validación de identidad." },
+    { id: "a2", name: "Procedimientos Anti-Tailgating", description: "Control de seguimiento cercano y protocolos para evitar entradas múltiples." },
+    { id: "a3", name: "Vehículos y Visitantes", description: "Registro, inspección física y uso de sellos de seguridad en accesos." },
+    { id: "a4", name: "Barreras Físicas de Acceso", description: "Funcionamiento de puertas, torniquetes, molinetes y barreras vehiculares." },
+    { id: "a5", name: "Cerraduras Electrónicas", description: "Estado de lectores y cerraduras electrónicas en puntos críticos." },
+    { id: "a6", name: "Protección de Áreas Críticas", description: "Seguridad en servidores, archivos confidenciales y almacenes de alto valor." },
+    { id: "a7", name: "Listas de Personal", description: "Registro actualizado de entrada/salida y listas de personal autorizado." },
+    { id: "a8", name: "Verificación en Tiempo Real", description: "Capacidad de validación de credenciales contra base de datos en vivo." },
+    { id: "a9", name: "Gestión de Credenciales", description: "Procedimientos para emisión, reporte de pérdida y revocación inmediata." },
+    { id: "a10", name: "Accesos Temporales", description: "Control de contratistas, proveedores y personal de mantenimiento externo." }
   ],
   "Vigilancia CCTV/Alarmas": [
     { id: "v1", name: "Cobertura de Cámaras", description: "Verificación de puntos ciegos y limpieza de lentes." },
