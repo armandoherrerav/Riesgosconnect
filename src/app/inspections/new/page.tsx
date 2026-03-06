@@ -8,11 +8,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ModuleSection } from "@/components/inspection/module-section"
-import { Save, BrainCircuit, ArrowRight, ChevronLeft } from "lucide-react"
+import { Save, BrainCircuit, ArrowRight, ChevronLeft, MapPin, Calendar, Camera, Loader2 } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { cn } from "@/lib/utils"
 
 const MODULE_DATA = {
   "Perímetro": [
@@ -36,19 +37,59 @@ export default function NewInspection() {
   const router = useRouter()
   const { toast } = useToast()
   const [activeTab, setActiveTab] = useState("Perímetro")
+  const [loadingGps, setLoadingGps] = useState(false)
+  const [coverPhoto, setCoverPhoto] = useState<string | null>(null)
+  
   const [formData, setFormData] = useState<any>({
     clientName: "",
     location: "",
     inspectionId: "",
+    inspectionDate: "",
+    gps: null,
     modules: {}
   })
 
   useEffect(() => {
+    // 1. Fecha automática
+    const now = new Date()
+    const formattedDate = now.toLocaleString('es-LA', {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    })
+
     setFormData((prev: any) => ({
       ...prev,
-      inspectionId: `INS-${Math.floor(Math.random() * 900) + 100}`
+      inspectionId: `INS-${Math.floor(Math.random() * 900) + 100}`,
+      inspectionDate: formattedDate
     }))
-  }, [])
+
+    // 2. GPS automático
+    if (navigator.geolocation) {
+      setLoadingGps(true)
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const coords = {
+            lat: position.coords.latitude,
+            lng: position.coords.longitude
+          }
+          setFormData((prev: any) => ({ ...prev, gps: coords }))
+          setLoadingGps(false)
+          toast({
+            title: "Ubicación capturada",
+            description: "GPS automático establecido correctamente.",
+          })
+        },
+        (error) => {
+          console.error("Error GPS:", error)
+          setLoadingGps(false)
+        },
+        { enableHighAccuracy: true }
+      )
+    }
+  }, [toast])
 
   const handleUpdate = (module: string, itemId: string, data: any) => {
     setFormData((prev: any) => ({
@@ -64,6 +105,15 @@ export default function NewInspection() {
   }
 
   const handleAnalysis = () => {
+    if (!formData.clientName) {
+      toast({
+        variant: "destructive",
+        title: "Faltan datos",
+        description: "Por favor ingresa el nombre del cliente.",
+      })
+      return
+    }
+
     toast({
       title: "Generando Análisis de IA",
       description: "Procesando datos de la lista de verificación a través de modelos de riesgo...",
@@ -71,6 +121,15 @@ export default function NewInspection() {
     setTimeout(() => {
       router.push(`/inspections/${formData.inspectionId}/analysis`)
     }, 1500)
+  }
+
+  const handlePhotoUpload = () => {
+    // Simulación de carga de foto
+    setCoverPhoto("https://picsum.photos/seed/cover/800/400")
+    toast({
+      title: "Foto cargada",
+      description: "La foto de portada se ha guardado correctamente.",
+    })
   }
 
   return (
@@ -96,26 +155,75 @@ export default function NewInspection() {
           </div>
         </header>
 
-        <main className="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full">
-          <div className="grid gap-6 mb-8">
+        <main className="flex-1 p-4 md:p-8 max-w-5xl mx-auto w-full space-y-8">
+          {/* Foto de Portada */}
+          <Card className="glass-panel border-white/5 overflow-hidden group">
+            <div 
+              className={cn(
+                "h-48 w-full bg-muted/30 flex flex-col items-center justify-center transition-all relative",
+                coverPhoto ? "bg-cover bg-center" : "hover:bg-muted/40"
+              )}
+              style={coverPhoto ? { backgroundImage: `url(${coverPhoto})` } : {}}
+            >
+              {!coverPhoto ? (
+                <div className="text-center space-y-2">
+                  <Camera className="h-10 w-10 mx-auto text-muted-foreground" />
+                  <Button variant="outline" size="sm" onClick={handlePhotoUpload}>
+                    Agregar Foto de Portada
+                  </Button>
+                </div>
+              ) : (
+                <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
+                  <Button variant="secondary" size="sm" onClick={handlePhotoUpload}>
+                    Cambiar Foto
+                  </Button>
+                </div>
+              )}
+            </div>
+          </Card>
+
+          <div className="grid gap-6">
             <Card className="glass-panel border-white/5">
+              <CardHeader className="border-b border-white/5 pb-4">
+                <CardTitle className="text-lg">Datos Generales (Captura Automática)</CardTitle>
+              </CardHeader>
               <CardContent className="p-6">
-                <div className="grid md:grid-cols-2 gap-6">
+                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div className="space-y-2">
-                    <Label htmlFor="client">Nombre del Cliente</Label>
+                    <Label className="text-xs text-muted-foreground uppercase">Fecha y Hora</Label>
+                    <div className="flex items-center gap-2 text-sm font-medium">
+                      <Calendar className="h-4 w-4 text-primary" />
+                      {formData.inspectionDate || "Capturando..."}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label className="text-xs text-muted-foreground uppercase">Ubicación GPS</Label>
+                    <div className="flex items-center gap-2 text-sm font-mono text-accent">
+                      {loadingGps ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <MapPin className="h-4 w-4" />
+                      )}
+                      {formData.gps ? `${formData.gps.lat.toFixed(5)}, ${formData.gps.lng.toFixed(5)}` : "Obteniendo..."}
+                    </div>
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="client">Cliente</Label>
                     <Input 
                       id="client" 
-                      placeholder="ej. Acme Corp Logística" 
-                      className="bg-muted/50"
+                      placeholder="Nombre del Cliente" 
+                      className="bg-muted/50 h-9"
+                      value={formData.clientName}
                       onChange={(e) => setFormData({...formData, clientName: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location">Ubicación de la Instalación</Label>
+                    <Label htmlFor="location">Instalación</Label>
                     <Input 
                       id="location" 
-                      placeholder="ej. Almacén Sector Norte, CDMX" 
-                      className="bg-muted/50"
+                      placeholder="Dirección o Nombre Sede" 
+                      className="bg-muted/50 h-9"
+                      value={formData.location}
                       onChange={(e) => setFormData({...formData, location: e.target.value})}
                     />
                   </div>
