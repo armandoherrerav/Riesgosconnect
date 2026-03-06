@@ -70,7 +70,6 @@ export default function NewInspection() {
   })
 
   useEffect(() => {
-    // Evitar error de hidratación generando el ID solo en el cliente
     const now = new Date()
     const formattedDate = now.toLocaleString('es-LA', {
       day: '2-digit',
@@ -141,6 +140,24 @@ export default function NewInspection() {
       title: "Foto cargada",
       description: "La foto de portada se ha guardado correctamente.",
     })
+  }
+
+  const moduleNames = Object.keys(MODULE_DATA)
+  
+  const handleNextModule = () => {
+    const currentIndex = moduleNames.indexOf(activeTab)
+    if (currentIndex < moduleNames.length - 1) {
+      setActiveTab(moduleNames[currentIndex + 1])
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
+  const handlePrevModule = () => {
+    const currentIndex = moduleNames.indexOf(activeTab)
+    if (currentIndex > 0) {
+      setActiveTab(moduleNames[currentIndex - 1])
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
   }
 
   return (
@@ -242,23 +259,26 @@ export default function NewInspection() {
             </Card>
           </div>
 
-          <Tabs defaultValue="Perímetro" onValueChange={setActiveTab} className="space-y-6">
-            <div className="overflow-x-auto pb-2 scrollbar-hide">
-              <TabsList className="bg-muted/30 border border-white/5 p-1 flex w-max md:w-full">
-                {Object.keys(MODULE_DATA).map((mod) => (
-                  <TabsTrigger 
-                    key={mod} 
-                    value={mod} 
-                    className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap"
-                  >
-                    {mod}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <div className="relative">
+              <div className="overflow-x-auto no-scrollbar pb-1">
+                <TabsList className="bg-muted/30 border border-white/5 p-1 flex w-max min-w-full gap-1">
+                  {moduleNames.map((mod) => (
+                    <TabsTrigger 
+                      key={mod} 
+                      value={mod} 
+                      className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground whitespace-nowrap px-6 py-2 rounded-md transition-all text-sm font-medium"
+                    >
+                      {mod}
+                    </TabsTrigger>
+                  ))}
+                </TabsList>
+              </div>
+              <div className="absolute right-0 top-0 bottom-1 w-12 bg-gradient-to-l from-background to-transparent pointer-events-none md:hidden" />
             </div>
 
             {Object.entries(MODULE_DATA).map(([modName, items]) => (
-              <TabsContent key={modName} value={modName}>
+              <TabsContent key={modName} value={modName} className="mt-0 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <ModuleSection 
                   title={modName} 
                   items={items} 
@@ -268,11 +288,21 @@ export default function NewInspection() {
             ))}
             
             <div className="flex justify-between items-center pt-8">
-              <Button variant="ghost" className="text-muted-foreground">
+              <Button 
+                variant="ghost" 
+                className="text-muted-foreground hover:bg-white/5"
+                onClick={handlePrevModule}
+                disabled={activeTab === moduleNames[0]}
+              >
                 <ChevronLeft className="mr-2 h-4 w-4" />
                 Módulo Anterior
               </Button>
-              <Button variant="secondary" className="group">
+              <Button 
+                variant="secondary" 
+                className="group px-8 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
+                onClick={handleNextModule}
+                disabled={activeTab === moduleNames[moduleNames.length - 1]}
+              >
                 Siguiente Módulo
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
               </Button>
