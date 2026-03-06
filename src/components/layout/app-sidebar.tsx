@@ -12,7 +12,8 @@ import {
   PlusCircle,
   LogOut,
   MapPin,
-  Activity
+  Activity,
+  Share2
 } from "lucide-react"
 import {
   Sidebar,
@@ -73,10 +74,15 @@ export function AppSidebar() {
         <SidebarSeparator />
         <SidebarMenu className="px-2">
           <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Configuración" className="hover:bg-muted/50">
+            <SidebarMenuButton 
+              asChild 
+              isActive={pathname.startsWith('/settings')}
+              tooltip="Configuración" 
+              className="hover:bg-muted/50"
+            >
               <Link href="/settings">
                 <Settings className="h-5 w-5" />
-                <span>Configuración</span>
+                <span>Configuración y Perfil</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
