@@ -1,14 +1,14 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ShieldCheck, Lock, ArrowRight } from "lucide-react"
+import { ShieldCheck, ArrowRight, Info } from "lucide-react"
 import Link from "next/link"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export default function LoginPage() {
   const router = useRouter()
@@ -17,7 +17,7 @@ export default function LoginPage() {
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    // Simulate auth
+    // Simulación de autenticación
     setTimeout(() => {
       router.push('/dashboard')
     }, 1200)
@@ -25,7 +25,7 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4 relative overflow-hidden">
-      {/* Background blobs */}
+      {/* Elementos visuales de fondo */}
       <div className="absolute top-0 -left-4 w-72 h-72 bg-primary/20 rounded-full blur-[128px]" />
       <div className="absolute bottom-0 -right-4 w-72 h-72 bg-accent/20 rounded-full blur-[128px]" />
 
@@ -42,19 +42,28 @@ export default function LoginPage() {
 
         <Card className="glass-panel border-white/5">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Inspector Login</CardTitle>
+            <CardTitle className="text-2xl text-center">Acceso de Inspector</CardTitle>
             <CardDescription className="text-center">
-              Enter your credentials to access your dashboard
+              Dame el email y password para ingresar a la app
             </CardDescription>
           </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-6">
+            <Alert className="bg-primary/10 border-primary/20">
+              <Info className="h-4 w-4 text-primary" />
+              <AlertTitle className="text-xs font-bold uppercase tracking-wider">Acceso de Demostración</AlertTitle>
+              <AlertDescription className="text-xs text-muted-foreground">
+                Email: <span className="text-foreground font-mono">admin@riesgosconnect.com</span><br />
+                Password: <span className="text-foreground font-mono">password123</span>
+              </AlertDescription>
+            </Alert>
+
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Email address</Label>
                 <div className="relative">
                   <Input 
                     id="email" 
-                    placeholder="name@company.com" 
+                    placeholder="admin@riesgosconnect.com" 
                     type="email" 
                     required 
                     className="bg-muted/50 border-white/10"
@@ -64,12 +73,13 @@ export default function LoginPage() {
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="password">Password</Label>
-                  <Link href="#" className="text-xs text-primary hover:underline">Forgot password?</Link>
+                  <Link href="#" className="text-xs text-primary hover:underline">¿Olvidaste tu contraseña?</Link>
                 </div>
                 <div className="relative">
                   <Input 
                     id="password" 
                     type="password" 
+                    placeholder="••••••••"
                     required 
                     className="bg-muted/50 border-white/10"
                   />
@@ -80,7 +90,7 @@ export default function LoginPage() {
                 className="w-full h-12 text-lg font-medium group" 
                 disabled={loading}
               >
-                {loading ? "Authenticating..." : (
+                {loading ? "Autenticando..." : (
                   <>
                     Sign In
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
@@ -92,7 +102,7 @@ export default function LoginPage() {
         </Card>
 
         <p className="text-center text-sm text-muted-foreground">
-          Secure, encrypted access for authorized personnel only.
+          Acceso seguro y cifrado solo para personal autorizado.
         </p>
       </div>
     </div>
