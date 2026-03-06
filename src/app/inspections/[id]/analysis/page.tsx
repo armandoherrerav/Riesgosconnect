@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -91,6 +90,7 @@ export default function AnalysisPage() {
 
   const [customThreat, setCustomThreat] = useState("");
   const [customAsset, setCustomAsset] = useState("");
+  const [newVulnName, setNewVulnName] = useState("");
 
   useEffect(() => {
     async function runAnalysis() {
@@ -109,7 +109,7 @@ export default function AnalysisPage() {
           vulnerabilities: riskResult.analyzedVulnerabilities.map(v => ({
             name: v.name,
             riskLevel: v.mosler.riskLevel,
-            description: v.mosler.riskLevel
+            description: v.name
           }))
         });
         setRecommendations(recResult);
@@ -159,6 +159,33 @@ export default function AnalysisPage() {
     }
   };
 
+  const handleAddManualVulnerability = () => {
+    if (!newVulnName.trim() || !analysis) return;
+    
+    const newVuln = {
+      vulnerabilityId: `manual-${Math.random().toString(36).substr(2, 9)}`,
+      name: newVulnName,
+      mosler: {
+        F: 3, S: 3, P: 3, E: 3, A: 3, V: 3,
+        I: 9, D: 9, C: 18, PR: 9, ER: 162,
+        riskLevel: 'Medio Alto' as any
+      },
+      matrix5x5: {
+        probability: 3,
+        impact: 3,
+        score: 9,
+        riskLevel: 'Medio Alto' as any
+      }
+    };
+
+    setAnalysis({
+      ...analysis,
+      analyzedVulnerabilities: [...analysis.analyzedVulnerabilities, newVuln as any]
+    });
+    setNewVulnName("");
+    toast({ title: "Vulnerabilidad añadida", description: "El nuevo hallazgo ha sido integrado al análisis Mosler." });
+  };
+
   const updateMoslerValue = (vulnId: string, key: 'F' | 'S' | 'P' | 'E' | 'A' | 'V', val: number) => {
     if (!analysis) return;
     const updated = analysis.analyzedVulnerabilities.map(v => {
@@ -170,9 +197,17 @@ export default function AnalysisPage() {
         const PR = newMosler.A * newMosler.V;
         const ER = C * PR;
         
+        const moslerClassify = (er: number): any => {
+          if (er <= 25) return 'Bajo';
+          if (er <= 75) return 'Medio Bajo';
+          if (er <= 200) return 'Medio Alto';
+          if (er <= 400) return 'Alto';
+          return 'Crítico';
+        };
+
         return {
           ...v,
-          mosler: { ...newMosler, I, D, C, PR, ER }
+          mosler: { ...newMosler, I, D, C, PR, ER, riskLevel: moslerClassify(ER) }
         };
       }
       return v;
@@ -347,9 +382,17 @@ export default function AnalysisPage() {
                       </Button>
                     </div>
                   ))}
-                  <Button variant="outline" className="w-full border-dashed border-white/10 text-muted-foreground text-xs py-8">
-                    <Plus className="mr-2 h-4 w-4" /> Añadir Vulnerabilidad Manual (Detección de Auditor)
-                  </Button>
+                  <div className="flex gap-4 items-center pt-4">
+                    <Input 
+                      placeholder="Nombre de vulnerabilidad manual..." 
+                      className="bg-muted/30 border-white/10"
+                      value={newVulnName}
+                      onChange={(e) => setNewVulnName(e.target.value)}
+                    />
+                    <Button onClick={handleAddManualVulnerability} className="bg-primary/20 text-primary border border-primary/20">
+                      <Plus className="mr-2 h-4 w-4" /> Añadir Vulnerabilidad
+                    </Button>
+                  </div>
                 </CardContent>
               </Card>
             )}

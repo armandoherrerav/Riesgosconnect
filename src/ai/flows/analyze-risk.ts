@@ -45,12 +45,12 @@ const AnalyzedVulnerabilitySchema = z.object({
   matrix5x5: FiveByFiveAnalysisSchema,
 });
 
-export const AnalyzeRiskInputSchema = z.object({
+const AnalyzeRiskInputSchema = z.object({
   vulnerabilities: z.array(VulnerabilityInputSchema),
 });
 export type AnalyzeRiskInput = z.infer<typeof AnalyzeRiskInputSchema>;
 
-export const AnalyzeRiskOutputSchema = z.object({
+const AnalyzeRiskOutputSchema = z.object({
   overallRiskLevel: RiskLevelSchema,
   analyzedVulnerabilities: z.array(AnalyzedVulnerabilitySchema),
 });
