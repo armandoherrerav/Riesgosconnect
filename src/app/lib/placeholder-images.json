@@ -1,0 +1,29 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "security-perimeter",
+      "description": "Security perimeter fence with surveillance cameras",
+      "imageUrl": "https://picsum.photos/seed/security1/800/600",
+      "imageHint": "security fence"
+    },
+    {
+      "id": "access-control",
+      "description": "Biometric access control system on a door",
+      "imageUrl": "https://picsum.photos/seed/security2/800/600",
+      "imageHint": "biometric access"
+    },
+    {
+      "id": "surveillance-center",
+      "description": "Modern security operations center with many monitors",
+      "imageUrl": "https://picsum.photos/seed/security3/800/600",
+      "imageHint": "surveillance room"
+    },
+    {
+      "id": "hero-dashboard",
+      "description": "Abstract security data visualization",
+      "imageUrl": "https://picsum.photos/seed/security4/1200/800",
+      "imageHint": "data visualization"
+    }
+  ]
+}
