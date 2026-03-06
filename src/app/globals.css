@@ -54,15 +54,22 @@
 .risk-badge-medio-alto { @apply bg-orange-500/10 text-orange-500 border-orange-500/20; }
 .risk-badge-alto { @apply bg-red-500/10 text-red-500 border-red-500/20; }
 
-/* Custom Leaflet Dark Theme Overrides */
+/* Custom Leaflet Theme Overrides */
 .leaflet-container {
-  background: #0f172a !important;
+  background: #f8fafc !important; /* Lighter default background */
 }
 
 .leaflet-popup-content-wrapper {
   background: white !important;
   color: #0f172a !important;
-  border-radius: 0.5rem !important;
+  border-radius: 0.75rem !important;
+  padding: 0 !important;
+  overflow: hidden;
+  box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1) !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
 }
 
 .leaflet-popup-tip {

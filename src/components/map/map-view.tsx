@@ -35,7 +35,10 @@ interface MapViewProps {
 function ChangeView({ center }: { center: [number, number] }) {
   const map = useMap()
   useEffect(() => {
-    map.setView(center)
+    map.setView(center, 15, {
+      animate: true,
+      duration: 1
+    })
   }, [center, map])
   return null
 }
@@ -50,7 +53,7 @@ export default function MapView({ hotspots, onSelectSpot, center }: MapViewProps
     >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>'
-        url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+        url="https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png"
       />
       <ChangeView center={center} />
       {hotspots.map((spot) => (
@@ -62,9 +65,18 @@ export default function MapView({ hotspots, onSelectSpot, center }: MapViewProps
           }}
         >
           <Popup className="custom-popup">
-            <div className="p-1">
-              <h3 className="font-bold text-slate-900">{spot.name}</h3>
-              <p className="text-xs text-slate-600">Riesgo: {spot.risk}</p>
+            <div className="p-2 min-w-[150px]">
+              <div className="flex items-center justify-between mb-1">
+                <h3 className="font-bold text-slate-900 text-sm">{spot.name}</h3>
+              </div>
+              <div className="flex items-center gap-1.5 mb-2">
+                <div className={`w-2 h-2 rounded-full ${
+                  spot.risk === 'Crítico' ? 'bg-red-500' : 
+                  spot.risk === 'Alto' ? 'bg-orange-500' : 'bg-yellow-500'
+                }`} />
+                <p className="text-[10px] font-semibold text-slate-600 uppercase tracking-tighter">Riesgo {spot.risk}</p>
+              </div>
+              <p className="text-[10px] text-slate-400 font-mono">{spot.coords}</p>
             </div>
           </Popup>
         </Marker>
