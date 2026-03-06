@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ModuleSection } from "@/components/inspection/module-section"
-import { Save, BrainCircuit, ArrowRight, ChevronLeft, MapPin, Calendar, Camera, Loader2 } from "lucide-react"
+import { Save, BrainCircuit, ArrowRight, ChevronLeft, MapPin, Calendar, Camera, Loader2, CheckCircle } from "lucide-react"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
@@ -115,13 +115,18 @@ export default function NewInspection() {
     }))
   }
 
+  const isFormValid = () => {
+    return formData.clientName.trim() !== "" && formData.location.trim() !== ""
+  }
+
   const handleAnalysis = () => {
-    if (!formData.clientName) {
+    if (!isFormValid()) {
       toast({
         variant: "destructive",
-        title: "Faltan datos",
-        description: "Por favor ingresa el nombre del cliente.",
+        title: "Información Incompleta",
+        description: "Por favor complete los datos generales (Cliente e Instalación) antes de finalizar.",
       })
+      window.scrollTo({ top: 0, behavior: 'smooth' })
       return
     }
 
@@ -172,13 +177,20 @@ export default function NewInspection() {
             </h1>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" className="hidden md:flex">
+            <Button variant="outline" size="sm" className="hidden md:flex border-white/10">
               <Save className="mr-2 h-4 w-4" />
               Guardar Borrador
             </Button>
-            <Button size="sm" onClick={handleAnalysis} className="shadow-lg shadow-primary/20">
+            <Button 
+              size="sm" 
+              onClick={handleAnalysis} 
+              className={cn(
+                "shadow-lg transition-all",
+                isFormValid() ? "bg-primary shadow-primary/20" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
+              )}
+            >
               <BrainCircuit className="mr-2 h-4 w-4" />
-              Analizar Riesgos
+              Finalizar y Analizar
             </Button>
           </div>
         </header>
@@ -195,7 +207,7 @@ export default function NewInspection() {
               {!coverPhoto ? (
                 <div className="text-center space-y-2">
                   <Camera className="h-10 w-10 mx-auto text-muted-foreground" />
-                  <Button variant="outline" size="sm" onClick={handlePhotoUpload}>
+                  <Button variant="outline" size="sm" onClick={handlePhotoUpload} className="border-white/10">
                     Agregar Foto de Portada
                   </Button>
                 </div>
@@ -210,9 +222,15 @@ export default function NewInspection() {
           </Card>
 
           <div className="grid gap-6">
-            <Card className="glass-panel border-white/5">
+            <Card className={cn(
+              "glass-panel transition-all duration-500",
+              !isFormValid() ? "border-primary/20 bg-primary/5" : "border-white/5"
+            )}>
               <CardHeader className="border-b border-white/5 pb-4">
-                <CardTitle className="text-lg">Datos Generales (Checklist Digital)</CardTitle>
+                <CardTitle className="text-lg flex items-center justify-between">
+                  Datos Generales (Obligatorios)
+                  {!isFormValid() && <span className="text-[10px] text-primary animate-pulse uppercase tracking-widest font-bold">Campos requeridos pendientes</span>}
+                </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -235,21 +253,21 @@ export default function NewInspection() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="client">Cliente</Label>
+                    <Label htmlFor="client" className={cn(!formData.clientName && "text-primary")}>Cliente *</Label>
                     <Input 
                       id="client" 
                       placeholder="Nombre del Cliente" 
-                      className="bg-muted/50 h-9"
+                      className={cn("bg-muted/50 h-9 transition-all", !formData.clientName && "border-primary/40 focus:border-primary")}
                       value={formData.clientName}
                       onChange={(e) => setFormData({...formData, clientName: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location">Sede / Instalación</Label>
+                    <Label htmlFor="location" className={cn(!formData.location && "text-primary")}>Instalación / Sede *</Label>
                     <Input 
                       id="location" 
                       placeholder="Dirección o Nombre Sede" 
-                      className="bg-muted/50 h-9"
+                      className={cn("bg-muted/50 h-9 transition-all", !formData.location && "border-primary/40 focus:border-primary")}
                       value={formData.location}
                       onChange={(e) => setFormData({...formData, location: e.target.value})}
                     />
@@ -279,15 +297,42 @@ export default function NewInspection() {
 
             {Object.entries(MODULE_DATA).map(([modName, items]) => (
               <TabsContent key={modName} value={modName} className="mt-0 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
-                <ModuleSection 
-                  title={modName} 
-                  items={items} 
-                  onUpdate={(id, data) => handleUpdate(modName, id, data)}
-                />
+                <div className="space-y-6">
+                  <ModuleSection 
+                    title={modName} 
+                    items={items} 
+                    onUpdate={(id, data) => handleUpdate(modName, id, data)}
+                  />
+                  
+                  {modName === "Gestión Documental" && (
+                    <Card className="glass-panel border-primary/20 bg-primary/5 p-8 text-center space-y-4">
+                      <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
+                        <CheckCircle className="h-6 w-6 text-primary" />
+                      </div>
+                      <div className="space-y-2">
+                        <h3 className="text-xl font-bold">Fin de la Inspección</h3>
+                        <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                          Ha completado todos los módulos. Asegúrese de que los datos generales sean correctos antes de generar el análisis de riesgos.
+                        </p>
+                      </div>
+                      <Button 
+                        size="lg" 
+                        onClick={handleAnalysis}
+                        className={cn(
+                          "w-full max-w-sm h-12 text-lg shadow-xl transition-all",
+                          isFormValid() ? "bg-primary hover:bg-primary/90 shadow-primary/20" : "bg-muted text-muted-foreground cursor-not-allowed"
+                        )}
+                      >
+                        <BrainCircuit className="mr-2 h-5 w-5" />
+                        Finalizar Inspección
+                      </Button>
+                    </Card>
+                  )}
+                </div>
               </TabsContent>
             ))}
             
-            <div className="flex justify-between items-center pt-8">
+            <div className="flex justify-between items-center pt-8 border-t border-white/5">
               <Button 
                 variant="ghost" 
                 className="text-muted-foreground hover:bg-white/5"
@@ -297,15 +342,19 @@ export default function NewInspection() {
                 <ChevronLeft className="mr-2 h-4 w-4" />
                 Módulo Anterior
               </Button>
-              <Button 
-                variant="secondary" 
-                className="group px-8 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
-                onClick={handleNextModule}
-                disabled={activeTab === moduleNames[moduleNames.length - 1]}
-              >
-                Siguiente Módulo
-                <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-              </Button>
+              
+              {activeTab !== moduleNames[moduleNames.length - 1] ? (
+                <Button 
+                  variant="secondary" 
+                  className="group px-8 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
+                  onClick={handleNextModule}
+                >
+                  Siguiente Módulo
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                </Button>
+              ) : (
+                <div className="w-40" /> // Placeholder for alignment
+              )}
             </div>
           </Tabs>
         </main>
