@@ -35,6 +35,7 @@ export function AppSidebar() {
     { title: "Nueva Inspección", icon: PlusCircle, url: "/inspections/new" },
     { title: "Análisis de Riesgos", icon: Activity, url: "/analysis" },
     { title: "Reportes y Seguimiento", icon: FileText, url: "/reports" },
+    { title: "Registro Maestro", icon: ClipboardCheck, url: "/inspections" },
     { title: "Clientes", icon: Users, url: "/clients" },
     { title: "Mapa del Sitio", icon: MapPin, url: "/map" },
   ]
@@ -57,13 +58,13 @@ export function AppSidebar() {
             <SidebarMenuItem key={item.title}>
               <SidebarMenuButton 
                 asChild 
-                isActive={pathname === item.url || pathname.startsWith(item.url + '/')}
+                isActive={pathname === item.url || pathname === item.url + '/'}
                 tooltip={item.title}
-                className="hover:bg-primary/10 hover:text-primary"
+                className="hover:bg-primary/10 hover:text-primary transition-all duration-300"
               >
                 <Link href={item.url}>
                   <item.icon className="h-5 w-5" />
-                  <span>{item.title}</span>
+                  <span className="font-medium tracking-tight">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -71,14 +72,6 @@ export function AppSidebar() {
         </SidebarMenu>
         <SidebarSeparator />
         <SidebarMenu className="px-2">
-          <SidebarMenuItem>
-            <SidebarMenuButton asChild tooltip="Historial de Datos" className="hover:bg-accent/10 hover:text-accent">
-              <Link href="/inspections">
-                <ClipboardCheck className="h-5 w-5" />
-                <span>Historial de Datos</span>
-              </Link>
-            </SidebarMenuButton>
-          </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton asChild tooltip="Configuración" className="hover:bg-muted/50">
               <Link href="/settings">
@@ -94,7 +87,7 @@ export function AppSidebar() {
           <SidebarMenuItem>
             <SidebarMenuButton className="text-destructive hover:bg-destructive/10">
               <LogOut className="h-5 w-5" />
-              <span>Cerrar Sesión</span>
+              <span className="font-bold">Cerrar Sesión</span>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
