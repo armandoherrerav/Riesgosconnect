@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -237,7 +236,7 @@ export default function SettingsPage() {
                     <div className="flex items-center justify-between p-4 rounded-xl bg-white/5">
                       <div className="space-y-0.5">
                         <p className="text-sm font-bold">Alertas de IA</p>
-                        <p className="text-xs text-muted-foreground">Notificaciones cuando el motor de riesgo detecte un ER > 200.</p>
+                        <p className="text-xs text-muted-foreground">Notificaciones cuando el motor de riesgo detecte un ER &gt; 200.</p>
                       </div>
                       <div className="h-6 w-11 bg-primary rounded-full relative"><div className="absolute right-1 top-1 h-4 w-4 bg-white rounded-full shadow-sm" /></div>
                     </div>
