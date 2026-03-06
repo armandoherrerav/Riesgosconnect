@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -12,6 +11,7 @@ import { Save, BrainCircuit, ArrowRight, ChevronLeft } from "lucide-react"
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
+import { Card, CardContent } from "@/components/ui/card"
 
 const MODULE_DATA = {
   "Perimeter": [
@@ -157,5 +157,3 @@ export default function NewInspection() {
     </SidebarProvider>
   )
 }
-
-import { Card } from "@/components/ui/card"
