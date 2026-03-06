@@ -9,7 +9,7 @@ import { Slider } from "@/components/ui/slider"
 import { Input } from "@/components/ui/input"
 import { Camera, MapPin, CheckCircle2, Loader2, Plus, Trash2, Building2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { useToast } from "@/hooks/use-toast"
 import { cn } from "@/lib/utils"
 
@@ -67,14 +67,14 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
       observations: ''
     }
     
-    setEntries(prev => {
-      const updated = {
-        ...prev,
-        [itemId]: [...prev[itemId], newEntry]
-      }
-      onUpdate(itemId, { entries: updated[itemId] })
-      return updated
-    })
+    const updatedModuleEntries = [...(entries[itemId] || []), newEntry]
+    const nextEntries = {
+      ...entries,
+      [itemId]: updatedModuleEntries
+    }
+    
+    setEntries(nextEntries)
+    onUpdate(itemId, { entries: updatedModuleEntries })
 
     toast({
       title: "Nueva área añadida",
@@ -85,28 +85,28 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
   const handleRemoveEntry = (itemId: string, entryId: string) => {
     if (entries[itemId].length <= 1) return
     
-    setEntries(prev => {
-      const updated = {
-        ...prev,
-        [itemId]: prev[itemId].filter(e => e.id !== entryId)
-      }
-      onUpdate(itemId, { entries: updated[itemId] })
-      return updated
-    })
+    const updatedModuleEntries = entries[itemId].filter(e => e.id !== entryId)
+    const nextEntries = {
+      ...entries,
+      [itemId]: updatedModuleEntries
+    }
+    
+    setEntries(nextEntries)
+    onUpdate(itemId, { entries: updatedModuleEntries })
   }
 
   const handleUpdateEntry = (itemId: string, entryId: string, data: Partial<ItemEntry>) => {
-    setEntries(prev => {
-      const updatedEntries = prev[itemId].map(entry => 
-        entry.id === entryId ? { ...entry, ...data } : entry
-      )
-      const updated = {
-        ...prev,
-        [itemId]: updatedEntries
-      }
-      onUpdate(itemId, { entries: updated[itemId] })
-      return updated
-    })
+    const updatedModuleEntries = entries[itemId].map(entry => 
+      entry.id === entryId ? { ...entry, ...data } : entry
+    )
+    
+    const nextEntries = {
+      ...entries,
+      [itemId]: updatedModuleEntries
+    }
+    
+    setEntries(nextEntries)
+    onUpdate(itemId, { entries: updatedModuleEntries })
   }
 
   const handleGetLocation = (itemId: string, entryId: string) => {
@@ -120,7 +120,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
         description: "Tu navegador no soporta geolocalización.",
       })
       setLoadingGps(null)
-      return
+      return;
     }
 
     navigator.geolocation.getCurrentPosition(
@@ -134,7 +134,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
         setLoadingGps(null)
         
         toast({
-          title: "Ubicación capturada",
+          title: "Ubicación exacta capturada",
           description: `Lat: ${newCoords.lat.toFixed(6)}, Lng: ${newCoords.lng.toFixed(6)}`,
         })
       },
@@ -144,10 +144,10 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
         toast({
           variant: "destructive",
           title: "Error de ubicación",
-          description: "No se pudo obtener la ubicación actual. Asegúrate de dar permisos.",
+          description: "No se pudo obtener la ubicación exacta. Verifique los permisos de GPS.",
         })
       },
-      { enableHighAccuracy: true }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
     )
   }
 
@@ -200,7 +200,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                           <Building2 className="h-3 w-3" /> Nombre del Área / Ubicación
                         </Label>
                         <Input 
-                          placeholder="Ej: Parqueadero Edificio 1, Acceso Norte..." 
+                          placeholder="Ej: Parqueadero Edificio 1, Parqueadero Proveedores..." 
                           className="bg-background/50 border-white/10"
                           value={entry.locationName}
                           onChange={(e) => handleUpdateEntry(item.id, entry.id, { locationName: e.target.value })}
@@ -252,7 +252,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                       <div className="flex items-center gap-2">
                         <Button variant="secondary" size="sm" className="flex-1 h-11 bg-white/5 hover:bg-white/10 border border-white/5">
                           <Camera className="mr-2 h-4 w-4" />
-                          Evidencia
+                          Capturar Evidencia
                         </Button>
                         <Button 
                           variant={entry.coords ? "default" : "outline"} 
@@ -283,7 +283,7 @@ export function ModuleSection({ title, items, onUpdate }: ModuleSectionProps) {
                     {entry.coords && (
                       <div className="flex items-center gap-2 text-[10px] font-mono text-accent bg-accent/10 px-3 py-1.5 rounded-lg border border-accent/20 w-fit">
                         <MapPin className="h-3 w-3" />
-                        COORD: {entry.coords.lat.toFixed(6)}, {entry.coords.lng.toFixed(6)}
+                        COORDENADA EXACTA: {entry.coords.lat.toFixed(6)}, {entry.coords.lng.toFixed(6)}
                       </div>
                     )}
 

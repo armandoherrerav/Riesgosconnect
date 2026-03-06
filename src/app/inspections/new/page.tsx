@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ModuleSection } from "@/components/inspection/module-section"
 import { Save, BrainCircuit, ArrowRight, ChevronLeft, MapPin, Calendar, Camera, Loader2, CheckCircle } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -149,7 +149,7 @@ export default function NewInspection() {
     }
   }, [])
 
-  const handleUpdate = (module: string, itemId: string, data: any) => {
+  const handleUpdate = useCallback((module: string, itemId: string, data: any) => {
     setFormData((prev: any) => ({
       ...prev,
       modules: {
@@ -160,7 +160,7 @@ export default function NewInspection() {
         }
       }
     }))
-  }
+  }, []);
 
   const isFormValid = () => {
     return formData.clientName.trim() !== "" && formData.location.trim() !== ""
