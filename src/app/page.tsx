@@ -42,7 +42,7 @@ export default function LoginPage() {
 
         <Card className="glass-panel border-white/5">
           <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Acceso de Inspector</CardTitle>
+            <CardTitle className="text-2xl text-center">Acceso</CardTitle>
             <CardDescription className="text-center">
               Dame el email y password para ingresar a la app
             </CardDescription>
