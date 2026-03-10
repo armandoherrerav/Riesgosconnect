@@ -26,10 +26,25 @@ import {
   SidebarSeparator,
 } from "@/components/ui/sidebar"
 import Link from "next/link"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
+import { useAuth } from "@/firebase"
+import { signOut } from "firebase/auth"
 
 export function AppSidebar() {
   const pathname = usePathname()
+  const router = useRouter()
+  const auth = useAuth()
+
+  const handleLogout = async () => {
+    try {
+      await signOut(auth)
+      router.push('/')
+    } catch (error) {
+      console.error("Error signing out: ", error)
+      // Redirección forzada incluso si hay error en el servicio de auth
+      router.push('/')
+    }
+  }
 
   const items = [
     { title: "Panel de Control", icon: LayoutDashboard, url: "/dashboard" },
@@ -91,7 +106,10 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton className="text-destructive hover:bg-destructive/10">
+            <SidebarMenuButton 
+              className="text-destructive hover:bg-destructive/10"
+              onClick={handleLogout}
+            >
               <LogOut className="h-5 w-5" />
               <span className="font-bold">Cerrar Sesión</span>
             </SidebarMenuButton>
