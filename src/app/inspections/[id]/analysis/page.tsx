@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useParams, useRouter } from 'next/navigation';
@@ -37,7 +38,8 @@ import {
   BarChart3,
   TrendingUp,
   MapPin,
-  Info
+  Info,
+  Landmark
 } from 'lucide-react';
 import { RiskMatrix5x5 } from '@/components/analysis/risk-matrix-5x5';
 import { useState, useEffect } from 'react';
@@ -69,6 +71,7 @@ export default function AnalysisPage() {
   const [activeStep, setActiveStep] = useState(0);
   const [analysis, setAnalysis] = useState<AnalyzeRiskOutput | null>(null);
   const [recommendations, setRecommendations] = useState<GenerateRecommendationsOutput | null>(null);
+  const [isBankAudit, setIsBankAudit] = useState(false);
 
   const [assets, setAssets] = useState<Asset[]>([
     { id: "a1", label: "Personas", icon: Users, desc: "Personal interno, contratistas y visitantes.", selected: true },
@@ -95,6 +98,13 @@ export default function AnalysisPage() {
   useEffect(() => {
     async function runAnalysis() {
       try {
+        // Detectar si es banco por el ID simulado o el contexto
+        if (id?.toString().includes('BANK') || id?.toString().includes('741')) {
+          setIsBankAudit(true);
+          setThreats(prev => [...prev, { id: "t9", label: "Asalto Armado", icon: ShieldAlert, selected: true }]);
+          setAssets(prev => [...prev, { id: "a5", label: "Efectivo", icon: Landmark, desc: "Bóvedas y custodia de valores.", selected: true }]);
+        }
+
         const mockVulnerabilities = [
           { id: 'v1', module: 'Perímetro', score: 2, description: 'Brecha de 30cm en muro perimetral norte cerca de transformadores.', observation: 'Riesgo alto de intrusión.' },
           { id: 'v2', module: 'Control de Acceso', score: 1, description: 'Lector biométrico de puerta 4 permite acceso con bypass conocido.', observation: 'Vulnerabilidad crítica de seguridad lógica y física.' },
@@ -238,7 +248,10 @@ export default function AnalysisPage() {
           <div className="flex items-center gap-2">
             <SidebarTrigger />
             <div className="flex flex-col">
-              <h1 className="text-lg font-headline font-semibold">Análisis de Riesgos Profesionales</h1>
+              <h1 className="text-lg font-headline font-semibold flex items-center gap-2">
+                {isBankAudit ? <Landmark className="h-4 w-4 text-accent" /> : <Building2 className="h-4 w-4 text-primary" />}
+                {isBankAudit ? 'Análisis Especializado SB-940' : 'Análisis de Riesgos Profesionales'}
+              </h1>
               <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">Certificación de Auditoría {id}</p>
             </div>
           </div>
@@ -425,7 +438,7 @@ export default function AnalysisPage() {
                     </div>
                     <div className="p-4 rounded-xl bg-red-500/10 border border-red-500/20">
                       <p className="text-xs text-red-400 leading-relaxed font-medium">
-                        La zona roja indica que el control actual es insuficiente ante la probabilidad de ocurrencia. Se requiere acción inmediata en el perímetro norte.
+                        La zona roja indica que el control actual es insuficiente ante la probabilidad de ocurrencia. Se requiere acción inmediata.
                       </p>
                     </div>
                   </CardContent>

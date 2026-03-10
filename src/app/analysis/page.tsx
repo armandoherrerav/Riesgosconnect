@@ -1,3 +1,4 @@
+
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -18,7 +19,9 @@ import {
   Zap,
   LayoutDashboard,
   Clock,
-  ArrowRight
+  ArrowRight,
+  Landmark,
+  Building2
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -44,17 +47,19 @@ const analyzedInspections = [
     scoreMosler: 72,
     threats: ["Intrusión", "Sabotaje"],
     status: "Mitigado",
-    progress: 100
+    progress: 100,
+    type: "standard"
   },
   { 
     id: "INS-741", 
-    client: "Central Port Terminal", 
+    client: "Banco Central Agencia 4", 
     date: "18-05-2024", 
     risk: "Alto", 
     scoreMosler: 310,
     threats: ["Robo", "Terrorismo"],
     status: "Crítico",
-    progress: 85
+    progress: 85,
+    type: "bank"
   },
   { 
     id: "INS-740", 
@@ -64,7 +69,19 @@ const analyzedInspections = [
     scoreMosler: 22,
     threats: ["Incendio"],
     status: "Controlado",
-    progress: 100
+    progress: 100,
+    type: "standard"
+  },
+  { 
+    id: "INS-739", 
+    client: "Produbanco S.A.", 
+    date: "12-05-2024", 
+    risk: "Medio Alto", 
+    scoreMosler: 184,
+    threats: ["Asalto"],
+    status: "En Evaluación",
+    progress: 60,
+    type: "bank"
   }
 ]
 
@@ -99,7 +116,7 @@ export default function GlobalAnalysisPage() {
                   </div>
                   <h2 className="text-3xl font-headline font-bold">Proceso Mosler Mejorado</h2>
                   <p className="text-sm text-muted-foreground max-w-2xl leading-relaxed">
-                    Nuestro motor procesa activos, amenazas y vulnerabilidades mediante la Matriz Mosler para generar planes de acción estratégicos (Mitigación, Transferencia, Aceptación, Evitación).
+                    Nuestro motor procesa activos, amenazas y vulnerabilidades corporativas y bancarias (SB-940) para generar planes de acción estratégicos.
                   </p>
                 </div>
                 <div className="flex items-center gap-1.5 p-2 bg-white/5 rounded-full border border-white/5">
@@ -140,7 +157,7 @@ export default function GlobalAnalysisPage() {
             <CardHeader className="flex flex-row items-center justify-between space-y-0 p-8 border-b border-white/5">
               <div className="space-y-1">
                 <CardTitle className="text-xl font-headline font-bold">Historial de Evaluaciones Técnicas</CardTitle>
-                <CardDescription className="text-xs">Consolidado de riesgos estimados (ER) siguiendo el flujo Mosler de 7 pasos.</CardDescription>
+                <CardDescription className="text-xs">Consolidado de riesgos estimados (ER) incluyendo auditorías especializadas SB-940.</CardDescription>
               </div>
               <div className="flex items-center gap-3">
                 <div className="relative">
@@ -161,7 +178,7 @@ export default function GlobalAnalysisPage() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-white/5 hover:bg-transparent bg-white/5">
-                    <TableHead className="py-4 pl-8 uppercase text-[10px] font-bold tracking-widest">Cliente / Inspección</TableHead>
+                    <TableHead className="py-4 pl-8 uppercase text-[10px] font-bold tracking-widest">Cliente / Tipo</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest text-center">Riesgo Mosler (ER)</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest text-center">Nivel Cualitativo</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest text-center">Progreso Metodología</TableHead>
@@ -175,7 +192,18 @@ export default function GlobalAnalysisPage() {
                       <TableCell className="py-6 pl-8">
                         <div className="flex flex-col gap-0.5">
                           <span className="font-bold text-sm tracking-tight group-hover:text-primary transition-colors">{ins.client}</span>
-                          <span className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">{ins.id}</span>
+                          <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground font-bold uppercase tracking-tighter">
+                            {ins.type === 'bank' ? (
+                              <Badge variant="outline" className="h-4 px-1.5 border-accent/30 text-accent text-[8px] bg-accent/5">
+                                <Landmark className="h-2 w-2 mr-1" /> SB-940
+                              </Badge>
+                            ) : (
+                              <Badge variant="outline" className="h-4 px-1.5 border-white/10 text-muted-foreground text-[8px]">
+                                <Building2 className="h-2 w-2 mr-1" /> ESTÁNDAR
+                              </Badge>
+                            )}
+                            <span className="font-mono">{ins.id}</span>
+                          </div>
                         </div>
                       </TableCell>
                       <TableCell className="text-center">

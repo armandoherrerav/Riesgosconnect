@@ -14,6 +14,8 @@ import {
   Calendar,
   MapPin,
   Clock,
+  Landmark,
+  Building2
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -30,11 +32,11 @@ import {
 import { cn } from "@/lib/utils"
 
 const allInspections = [
-  { id: "INS-742", client: "Global Data Center B", location: "Sede Norte", date: "2024-05-20", time: "14:30", inspector: "Alex R.", status: "Completada", risk: "Medio Bajo" },
-  { id: "INS-741", client: "Central Port Terminal", location: "Muelle 7", date: "2024-05-18", time: "09:15", inspector: "Alex R.", status: "En Análisis", risk: "Alto" },
-  { id: "INS-740", client: "Secure Logistics Hub", location: "KM 12", date: "2024-05-15", time: "11:00", inspector: "Alex R.", status: "Borrador", risk: "Bajo" },
-  { id: "INS-739", client: "Tech Corp HQ", location: "Oficina Central", date: "2024-05-12", time: "16:45", inspector: "Sarah M.", status: "Completada", risk: "Medio Alto" },
-  { id: "INS-738", client: "Industrial Park A", location: "Bodega 4", date: "2024-05-10", time: "08:30", inspector: "John D.", status: "Completada", risk: "Bajo" },
+  { id: "INS-742", client: "Global Data Center B", location: "Sede Norte", date: "2024-05-20", time: "14:30", inspector: "Alex R.", status: "Completada", risk: "Medio Bajo", type: "standard" },
+  { id: "INS-741", client: "Banco Central - Agencia 4", location: "Matriz Quito", date: "2024-05-18", time: "09:15", inspector: "Alex R.", status: "En Análisis", risk: "Alto", type: "bank" },
+  { id: "INS-740", client: "Secure Logistics Hub", location: "KM 12", date: "2024-05-15", time: "11:00", inspector: "Alex R.", status: "Borrador", risk: "Bajo", type: "standard" },
+  { id: "INS-739", client: "Produbanco S.A.", location: "Agencia Amazonas", date: "2024-05-12", time: "16:45", inspector: "Sarah M.", status: "Completada", risk: "Medio Alto", type: "bank" },
+  { id: "INS-738", client: "Industrial Park A", location: "Bodega 4", date: "2024-05-10", time: "08:30", inspector: "John D.", status: "Completada", risk: "Bajo", type: "standard" },
 ]
 
 export default function MasterInspectionsLog() {
@@ -113,7 +115,7 @@ export default function MasterInspectionsLog() {
               <Table>
                 <TableHeader>
                   <TableRow className="border-white/5 bg-white/5 hover:bg-transparent">
-                    <TableHead className="py-4 pl-8 uppercase text-[10px] font-bold tracking-widest">ID / Fecha</TableHead>
+                    <TableHead className="py-4 pl-8 uppercase text-[10px] font-bold tracking-widest">ID / Tipo</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest">Cliente / Sede</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest">Inspector</TableHead>
                     <TableHead className="uppercase text-[10px] font-bold tracking-widest">Estado</TableHead>
@@ -131,9 +133,18 @@ export default function MasterInspectionsLog() {
                       <TableCell className="py-6 pl-8">
                         <div className="flex flex-col gap-1">
                           <span className="font-mono text-xs font-bold text-primary group-hover:scale-105 transition-transform origin-left">{ins.id}</span>
-                          <div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-                            <Calendar className="h-3 w-3" /> {ins.date}
-                            <Clock className="h-3 w-3 ml-1" /> {ins.time}
+                          <div className="flex items-center gap-1.5 text-[9px] text-muted-foreground uppercase font-bold tracking-tighter">
+                            {ins.type === 'bank' ? (
+                              <>
+                                <Landmark className="h-3 w-3 text-accent" />
+                                SB-2016-940
+                              </>
+                            ) : (
+                              <>
+                                <Building2 className="h-3 w-3" />
+                                Estándar
+                              </>
+                            )}
                           </div>
                         </div>
                       </TableCell>
