@@ -102,17 +102,24 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        <div className="text-center space-y-3">
+        <div className="text-center space-y-6">
           <p className="text-sm text-muted-foreground">
             Acceso seguro y cifrado solo para personal autorizado.
           </p>
-          <div className="pt-2 border-t border-white/5 space-y-1">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/40 font-bold">
-              Operado por: <span className="text-primary/60">Onsidetech</span>
-            </p>
-            <p className="text-[10px] text-muted-foreground/40 font-medium">
-              Soporte: <a href="mailto:contacto@onsidetech.com" className="hover:text-primary transition-colors underline underline-offset-2">contacto@onsidetech.com</a>
-            </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 pt-6 border-t border-white/10 text-[11px] font-bold uppercase tracking-[0.15em]">
+            <div className="flex items-center gap-2">
+              <span className="text-white/50">Operado por:</span>
+              <span className="text-white tracking-widest">Onsidetech</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-white/50">Soporte:</span>
+              <a 
+                href="mailto:contacto@onsidetech.com" 
+                className="text-white hover:text-primary transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-primary"
+              >
+                contacto@onsidetech.com
+              </a>
+            </div>
           </div>
         </div>
       </div>
