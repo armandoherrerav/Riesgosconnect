@@ -8,14 +8,30 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ModuleSection } from "@/components/inspection/module-section"
-import { Save, BrainCircuit, ArrowRight, ChevronLeft, MapPin, Calendar, Camera, Loader2, CheckCircle } from "lucide-react"
+import { 
+  Save, 
+  BrainCircuit, 
+  ArrowRight, 
+  ChevronLeft, 
+  MapPin, 
+  Calendar, 
+  Camera, 
+  Loader2, 
+  CheckCircle,
+  Building2,
+  Landmark,
+  ShieldCheck,
+  Zap,
+  Lock,
+  FileText
+} from "lucide-react"
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
 import { useToast } from "@/hooks/use-toast"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { cn } from "@/lib/utils"
 
-const MODULE_DATA = {
+const NORMAL_MODULE_DATA = {
   "Perímetro Externo y Barreras Físicas": [
     { id: "p1", name: "Integridad Estructural", description: "Cercas y muros (grietas, corrosión, estabilidad)." },
     { id: "p2", name: "Altura Normativa", description: "Altura mínima de 2.40 m recomendada." },
@@ -100,10 +116,51 @@ const MODULE_DATA = {
   ]
 }
 
+const BANK_MODULE_DATA = {
+  "Bóvedas y Seguridad de Efectivo (SB-2016-940)": [
+    { id: "b1", name: "Estructura de Bóveda", description: "Resistencia de muros, piso y techo según normas de seguridad bancaria." },
+    { id: "b2", name: "Puerta Acorazada", description: "Mecanismo de cierre, temporizador y estado físico de la puerta principal de bóveda." },
+    { id: "b3", name: "Sensores Sísmicos", description: "Funcionamiento de detectores de vibración y térmicos en paredes de bóveda." },
+    { id: "b4", name: "Doble Custodia", description: "Procedimientos de apertura que exijan la presencia de dos funcionarios." },
+    { id: "b5", name: "Cajas de Seguridad", description: "Estado de cerraduras y acceso restringido al área de cofres de clientes." }
+  ],
+  "Transporte de Valores y Áreas de Transferencia": [
+    { id: "tv1", name: "Esclusas Vehiculares", description: "Funcionamiento de portones interconectados para ingreso de blindados." },
+    { id: "tv2", name: "Área de Transferencia", description: "Segregación física del área de carga/descarga de efectivo." },
+    { id: "tv3", name: "Comunicación Blindado-Agencia", description: "Protocolos de identificación y enlace radial/telefónico." },
+    { id: "tv4", name: "Iluminación en Desembarque", description: "Niveles de luz óptimos para maniobras de seguridad en parqueo de blindados." }
+  ],
+  "Taquillas y Atención al Público": [
+    { id: "tp1", name: "Vidrios Blindados", description: "Nivel de resistencia (mínimo nivel IIIA) y estado de anclajes." },
+    { id: "tp2", name: "Pasavalores y Comunicación", description: "Integridad de bandejas pasavalores y sistemas de intercomunicación." },
+    { id: "tp3", name: "Pulsadores de Asalto", description: "Ubicación y prueba silenciosa de botones de pánico en cada ventanilla." },
+    { id: "tp4", name: "Áreas de Espera", description: "Visibilidad desde cámaras y control de uso de dispositivos móviles." }
+  ],
+  "Sistemas Electrónicos y Monitoreo Bancario": [
+    { id: "seb1", name: "Central de Alarmas", description: "Panel de control oculto, respaldo de batería y doble vía de comunicación." },
+    { id: "seb2", name: "CCTV - Resolución Bancaria", description: "Cámaras 1080p mínimo, grabación de rostros en ingresos y cajas." },
+    { id: "seb3", name: "Almacenamiento Legal", description: "Capacidad de grabación mínima de 30 días (según Resolución 940)." },
+    { id: "seb4", name: "Enlace ECU911 / Policía", description: "Conexión directa y certificada del sistema de alarma con autoridades." }
+  ],
+  "Personal de Seguridad Armada": [
+    { id: "psa1", name: "Credenciales COSP", description: "Acreditaciones vigentes del personal de seguridad privada." },
+    { id: "psa2", name: "Armamento Autorizado", description: "Permisos de tenencia/porte y estado físico de las armas." },
+    { id: "psa3", name: "Capacitación en Agencias", description: "Certificados de entrenamiento específico para sector financiero." },
+    { id: "psa4", name: "Chalecos Balísticos", description: "Fecha de caducidad y nivel de protección normativa." }
+  ],
+  "Cumplimiento Resolución SB-2016-940": [
+    { id: "csb1", name: "Plan de Seguridad Aprobado", description: "Documento vigente y validado por la Superintendencia de Bancos." },
+    { id: "csb2", name: "Bitácoras de Novedades", description: "Registros manuales o digitales de eventos de seguridad diarios." },
+    { id: "csb3", name: "Simulacros de Asalto", description: "Evidencia de realización de simulacros semestrales obligatorios." },
+    { id: "csb4", name: "Mantenimiento Preventivo", description: "Contratos y actas de servicio de sistemas electrónicos y blindajes." }
+  ]
+}
+
 export default function NewInspection() {
   const router = useRouter()
   const { toast } = useToast()
-  const [activeTab, setActiveTab] = useState("Perímetro Externo y Barreras Físicas")
+  const [inspectionType, setInspectionType] = useState<'normal' | 'bank' | null>(null)
+  const [activeTab, setActiveTab] = useState("")
   const [loadingGps, setLoadingGps] = useState(false)
   const [coverPhoto, setCoverPhoto] = useState<string | null>(null)
   
@@ -149,6 +206,15 @@ export default function NewInspection() {
     }
   }, [])
 
+  const currentModuleData = inspectionType === 'bank' ? BANK_MODULE_DATA : NORMAL_MODULE_DATA
+  const moduleNames = Object.keys(currentModuleData)
+
+  useEffect(() => {
+    if (inspectionType && !activeTab) {
+      setActiveTab(moduleNames[0])
+    }
+  }, [inspectionType, moduleNames, activeTab])
+
   const handleUpdate = useCallback((module: string, itemId: string, data: any) => {
     setFormData((prev: any) => ({
       ...prev,
@@ -179,7 +245,7 @@ export default function NewInspection() {
 
     toast({
       title: "Generando Análisis de IA",
-      description: "Procesando datos de los 7 módulos a través de modelos de riesgo...",
+      description: "Procesando datos de los módulos a través de modelos de riesgo...",
     })
     setTimeout(() => {
       router.push(`/inspections/${formData.inspectionId}/analysis`)
@@ -194,8 +260,6 @@ export default function NewInspection() {
     })
   }
 
-  const moduleNames = Object.keys(MODULE_DATA)
-  
   const handleNextModule = () => {
     const currentIndex = moduleNames.indexOf(activeTab)
     if (currentIndex < moduleNames.length - 1) {
@@ -212,6 +276,73 @@ export default function NewInspection() {
     }
   }
 
+  if (!inspectionType) {
+    return (
+      <SidebarProvider>
+        <AppSidebar />
+        <SidebarInset>
+          <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b border-white/5">
+            <SidebarTrigger />
+            <h1 className="text-xl font-headline font-semibold text-primary">Configuración de Nueva Auditoría</h1>
+          </header>
+          <main className="flex-1 flex flex-col items-center justify-center p-6 bg-gradient-to-b from-background to-primary/5">
+            <div className="max-w-4xl w-full space-y-12">
+              <div className="text-center space-y-4">
+                <ShieldCheck className="h-16 w-16 text-primary mx-auto animate-pulse" />
+                <h2 className="text-4xl font-headline font-bold">Seleccione el Tipo de Inspección</h2>
+                <p className="text-muted-foreground text-lg">Cada formulario cumple con normativas específicas para asegurar una evaluación técnica precisa.</p>
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-8">
+                <Card 
+                  className="glass-panel border-white/5 hover:border-primary/40 hover:bg-primary/5 transition-all cursor-pointer group"
+                  onClick={() => setInspectionType('normal')}
+                >
+                  <CardHeader className="text-center space-y-4">
+                    <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+                      <Building2 className="h-8 w-8 text-primary" />
+                    </div>
+                    <div className="space-y-1">
+                      <CardTitle className="text-2xl font-bold">Inspección Estándar</CardTitle>
+                      <CardDescription>Auditoría física para sedes corporativas, logística e industria general.</CardDescription>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="text-sm text-muted-foreground list-disc space-y-2 px-8">
+                    <li>Barreras Perimetrales</li>
+                    <li>Control de Acceso</li>
+                    <li>Seguridad Electrónica</li>
+                    <li>Prevención de Incendios</li>
+                  </CardContent>
+                </Card>
+
+                <Card 
+                  className="glass-panel border-white/5 hover:border-accent/40 hover:bg-accent/5 transition-all cursor-pointer group"
+                  onClick={() => setInspectionType('bank')}
+                >
+                  <CardHeader className="text-center space-y-4">
+                    <div className="w-16 h-16 rounded-2xl bg-accent/10 flex items-center justify-center mx-auto group-hover:scale-110 transition-transform">
+                      <Landmark className="h-8 w-8 text-accent" />
+                    </div>
+                    <div className="space-y-1">
+                      <CardTitle className="text-2xl font-bold">Agencia Bancaria</CardTitle>
+                      <CardDescription>Especializada según Resolución SB-2016-940 (Ecuador).</CardDescription>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="text-sm text-muted-foreground list-disc space-y-2 px-8">
+                    <li>Seguridad en Bóvedas</li>
+                    <li>Transporte de Valores</li>
+                    <li>Blindajes y Pasavalores</li>
+                    <li>Enlace Policial y Pulsadores</li>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+          </main>
+        </SidebarInset>
+      </SidebarProvider>
+    )
+  }
+
   return (
     <SidebarProvider>
       <AppSidebar />
@@ -219,20 +350,23 @@ export default function NewInspection() {
         <header className="flex h-16 shrink-0 items-center justify-between gap-2 px-4 border-b border-white/5 sticky top-0 bg-background/80 backdrop-blur-md z-20">
           <div className="flex items-center gap-2">
             <SidebarTrigger />
-            <h1 className="text-xl font-headline font-semibold">
-              Nueva Inspección: {formData.inspectionId || "..."}
-            </h1>
+            <div className="flex flex-col">
+              <h1 className="text-sm font-headline font-bold text-primary flex items-center gap-2">
+                {inspectionType === 'bank' ? <Landmark className="h-4 w-4" /> : <Building2 className="h-4 w-4" />}
+                {inspectionType === 'bank' ? 'Inspección Bancaria (SB-940)' : 'Inspección Estándar'}
+              </h1>
+              <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-tighter">{formData.inspectionId || "Generando ID..."}</p>
+            </div>
           </div>
           <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm" className="hidden md:flex border-white/10">
-              <Save className="mr-2 h-4 w-4" />
-              Guardar Borrador
+            <Button variant="ghost" size="sm" onClick={() => setInspectionType(null)} className="text-muted-foreground">
+              Cambiar Tipo
             </Button>
             <Button 
               size="sm" 
               onClick={handleAnalysis} 
               className={cn(
-                "shadow-lg transition-all",
+                "shadow-lg transition-all font-bold",
                 isFormValid() ? "bg-primary shadow-primary/20" : "bg-muted text-muted-foreground opacity-50 cursor-not-allowed"
               )}
             >
@@ -255,13 +389,13 @@ export default function NewInspection() {
                 <div className="text-center space-y-2">
                   <Camera className="h-10 w-10 mx-auto text-muted-foreground" />
                   <Button variant="outline" size="sm" onClick={handlePhotoUpload} className="border-white/10">
-                    Agregar Foto de Portada
+                    Agregar Foto de Portada de la Instalación
                   </Button>
                 </div>
               ) : (
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
                   <Button variant="secondary" size="sm" onClick={handlePhotoUpload}>
-                    Cambiar Foto
+                    Cambiar Foto de Portada
                   </Button>
                 </div>
               )}
@@ -275,45 +409,45 @@ export default function NewInspection() {
             )}>
               <CardHeader className="border-b border-white/5 pb-4">
                 <CardTitle className="text-lg flex items-center justify-between">
-                  Datos Generales (Obligatorios)
-                  {!isFormValid() && <span className="text-[10px] text-primary animate-pulse uppercase tracking-widest font-bold">Campos requeridos pendientes</span>}
+                  Datos de Identificación del Sitio
+                  {!isFormValid() && <span className="text-[10px] text-primary animate-pulse uppercase tracking-widest font-bold">Campos obligatorios pendientes</span>}
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground uppercase">Fecha y Hora</Label>
+                    <Label className="text-xs text-muted-foreground uppercase">Fecha Auditoría</Label>
                     <div className="flex items-center gap-2 text-sm font-medium">
                       <Calendar className="h-4 w-4 text-primary" />
-                      {formData.inspectionDate || "Capturando..."}
+                      {formData.inspectionDate || "Cargando..."}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-xs text-muted-foreground uppercase">Ubicación GPS</Label>
+                    <Label className="text-xs text-muted-foreground uppercase">Geo-referencia</Label>
                     <div className="flex items-center gap-2 text-sm font-mono text-accent">
                       {loadingGps ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
                       ) : (
                         <MapPin className="h-4 w-4" />
                       )}
-                      {formData.gps ? `${formData.gps.lat.toFixed(5)}, ${formData.gps.lng.toFixed(5)}` : "Obteniendo..."}
+                      {formData.gps ? `${formData.gps.lat.toFixed(5)}, ${formData.gps.lng.toFixed(5)}` : "Capturando GPS..."}
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="client" className={cn(!formData.clientName && "text-primary")}>Cliente *</Label>
+                    <Label htmlFor="client" className={cn(!formData.clientName && "text-primary")}>Entidad / Cliente *</Label>
                     <Input 
                       id="client" 
-                      placeholder="Nombre del Cliente" 
+                      placeholder="Nombre de la Institución" 
                       className={cn("bg-muted/50 h-9 transition-all", !formData.clientName && "border-primary/40 focus:border-primary")}
                       value={formData.clientName}
                       onChange={(e) => setFormData({...formData, clientName: e.target.value})}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="location" className={cn(!formData.location && "text-primary")}>Instalación / Sede *</Label>
+                    <Label htmlFor="location" className={cn(!formData.location && "text-primary")}>Nombre de Agencia / Sede *</Label>
                     <Input 
                       id="location" 
-                      placeholder="Dirección o Nombre Sede" 
+                      placeholder="Ej: Agencia Norte, Matriz, etc." 
                       className={cn("bg-muted/50 h-9 transition-all", !formData.location && "border-primary/40 focus:border-primary")}
                       value={formData.location}
                       onChange={(e) => setFormData({...formData, location: e.target.value})}
@@ -342,7 +476,7 @@ export default function NewInspection() {
               <div className="absolute right-0 top-0 bottom-1 w-12 bg-gradient-to-l from-background to-transparent pointer-events-none md:hidden" />
             </div>
 
-            {Object.entries(MODULE_DATA).map(([modName, items]) => (
+            {Object.entries(currentModuleData).map(([modName, items]) => (
               <TabsContent key={modName} value={modName} className="mt-0 outline-none animate-in fade-in slide-in-from-bottom-2 duration-300">
                 <div className="space-y-6">
                   <ModuleSection 
@@ -351,27 +485,27 @@ export default function NewInspection() {
                     onUpdate={(id, data) => handleUpdate(modName, id, data)}
                   />
                   
-                  {modName === "Gestión Documental" && (
+                  {modName === moduleNames[moduleNames.length - 1] && (
                     <Card className="glass-panel border-primary/20 bg-primary/5 p-8 text-center space-y-4">
                       <div className="h-12 w-12 rounded-full bg-primary/20 flex items-center justify-center mx-auto">
                         <CheckCircle className="h-6 w-6 text-primary" />
                       </div>
                       <div className="space-y-2">
-                        <h3 className="text-xl font-bold">Fin de la Inspección</h3>
+                        <h3 className="text-xl font-bold">Cierre de Auditoría Técnica</h3>
                         <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                          Ha completado todos los módulos. Asegúrese de que los datos generales sean correctos antes de generar el análisis de riesgos.
+                          Ha completado todos los parámetros exigidos. Al finalizar, el motor de IA calculará la Matriz Mosler basándose en sus hallazgos de campo.
                         </p>
                       </div>
                       <Button 
                         size="lg" 
                         onClick={handleAnalysis}
                         className={cn(
-                          "w-full max-w-sm h-12 text-lg shadow-xl transition-all",
+                          "w-full max-w-sm h-12 text-lg shadow-xl transition-all font-bold",
                           isFormValid() ? "bg-primary hover:bg-primary/90 shadow-primary/20" : "bg-muted text-muted-foreground cursor-not-allowed"
                         )}
                       >
                         <BrainCircuit className="mr-2 h-5 w-5" />
-                        Finalizar Inspección
+                        Finalizar y Generar Análisis
                       </Button>
                     </Card>
                   )}
@@ -393,14 +527,14 @@ export default function NewInspection() {
               {activeTab !== moduleNames[moduleNames.length - 1] ? (
                 <Button 
                   variant="secondary" 
-                  className="group px-8 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20"
+                  className="group px-8 bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 font-bold"
                   onClick={handleNextModule}
                 >
                   Siguiente Módulo
                   <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                 </Button>
               ) : (
-                <div className="w-40" /> // Placeholder for alignment
+                <div className="w-40" />
               )}
             </div>
           </Tabs>
