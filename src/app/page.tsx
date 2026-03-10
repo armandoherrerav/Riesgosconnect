@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Button } from "@/components/ui/button"
@@ -101,9 +102,19 @@ export default function LoginPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-sm text-muted-foreground">
-          Acceso seguro y cifrado solo para personal autorizado.
-        </p>
+        <div className="text-center space-y-3">
+          <p className="text-sm text-muted-foreground">
+            Acceso seguro y cifrado solo para personal autorizado.
+          </p>
+          <div className="pt-2 border-t border-white/5 space-y-1">
+            <p className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground/40 font-bold">
+              Operado por: <span className="text-primary/60">Onsidetech</span>
+            </p>
+            <p className="text-[10px] text-muted-foreground/40 font-medium">
+              Soporte: <a href="mailto:contacto@onsidetech.com" className="hover:text-primary transition-colors underline underline-offset-2">contacto@onsidetech.com</a>
+            </p>
+          </div>
+        </div>
       </div>
     </div>
   )
