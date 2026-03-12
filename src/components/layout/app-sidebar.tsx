@@ -13,7 +13,8 @@ import {
   LogOut,
   MapPin,
   Activity,
-  Share2
+  User as UserIcon,
+  Loader2
 } from "lucide-react"
 import {
   Sidebar,
@@ -29,11 +30,13 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import { useAuth } from "@/firebase"
 import { signOut } from "firebase/auth"
+import { useUserProfile } from "@/hooks/use-user-profile"
 
 export function AppSidebar() {
   const pathname = usePathname()
   const router = useRouter()
   const auth = useAuth()
+  const { profile, isLoading } = useUserProfile()
 
   const handleLogout = async () => {
     try {
@@ -41,7 +44,6 @@ export function AppSidebar() {
       router.push('/')
     } catch (error) {
       console.error("Error signing out: ", error)
-      // Redirección forzada incluso si hay error en el servicio de auth
       router.push('/')
     }
   }
@@ -69,6 +71,24 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
+        <div className="px-4 py-4 group-data-[collapsible=icon]:hidden">
+          {isLoading ? (
+            <div className="flex items-center gap-2 animate-pulse">
+              <div className="h-8 w-8 rounded-full bg-white/5" />
+              <div className="h-4 w-24 bg-white/5 rounded" />
+            </div>
+          ) : profile ? (
+            <div className="flex items-center gap-3 p-2 rounded-xl bg-white/5 border border-white/5">
+              <div className="h-8 w-8 rounded-full bg-primary/20 flex items-center justify-center text-primary">
+                <UserIcon className="h-4 w-4" />
+              </div>
+              <div className="flex flex-col overflow-hidden">
+                <span className="text-xs font-bold truncate">{profile.firstName} {profile.lastName}</span>
+                <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">{profile.role}</span>
+              </div>
+            </div>
+          ) : null}
+        </div>
         <SidebarMenu className="px-2">
           {items.map((item) => (
             <SidebarMenuItem key={item.title}>
@@ -97,7 +117,7 @@ export function AppSidebar() {
             >
               <Link href="/settings">
                 <Settings className="h-5 w-5" />
-                <span>Configuración y Perfil</span>
+                <span>Configuración</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

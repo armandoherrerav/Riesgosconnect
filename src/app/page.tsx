@@ -5,23 +5,58 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ShieldCheck, ArrowRight, Info } from "lucide-react"
+import { ShieldCheck, ArrowRight, Info, Loader2 } from "lucide-react"
 import Link from "next/link"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
+import { useAuth, useUser } from "@/firebase"
+import { signInWithEmailAndPassword } from "firebase/auth"
+import { useToast } from "@/hooks/use-toast"
 
 export default function LoginPage() {
   const router = useRouter()
+  const auth = useAuth()
+  const { user, isUserLoading } = useUser()
+  const { toast } = useToast()
   const [loading, setLoading] = useState(false)
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
 
-  const handleLogin = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (user && !isUserLoading) {
+      router.push('/dashboard')
+    }
+  }, [user, isUserLoading, router])
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
     setLoading(true)
-    // Simulación de autenticación
-    setTimeout(() => {
+    try {
+      await signInWithEmailAndPassword(auth, email, password)
+      toast({
+        title: "Sesión iniciada",
+        description: "Bienvenido a Riesgos Connect.",
+      })
       router.push('/dashboard')
-    }, 1200)
+    } catch (error: any) {
+      console.error("Login error:", error)
+      toast({
+        variant: "destructive",
+        title: "Error de acceso",
+        description: "Credenciales inválidas o error de conexión.",
+      })
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  if (isUserLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    )
   }
 
   return (
@@ -45,22 +80,21 @@ export default function LoginPage() {
           <CardHeader className="space-y-1">
             <CardTitle className="text-2xl text-center">Acceso</CardTitle>
             <CardDescription className="text-center">
-              Dame el email y password
+              Ingrese sus credenciales de auditor
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
             <Alert className="bg-primary/10 border-primary/20">
               <Info className="h-4 w-4 text-primary" />
-              <AlertTitle className="text-xs font-bold uppercase tracking-wider">Acceso de Demostración</AlertTitle>
+              <AlertTitle className="text-xs font-bold uppercase tracking-wider">Modo Producción</AlertTitle>
               <AlertDescription className="text-xs text-muted-foreground">
-                Email: <span className="text-foreground font-mono">admin@riesgosconnect.com</span><br />
-                Password: <span className="text-foreground font-mono">password123</span>
+                Utilice su cuenta corporativa asignada por el administrador.
               </AlertDescription>
             </Alert>
 
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email">Email address</Label>
+                <Label htmlFor="email">Correo Electrónico</Label>
                 <div className="relative">
                   <Input 
                     id="email" 
@@ -68,12 +102,14 @@ export default function LoginPage() {
                     type="email" 
                     required 
                     className="bg-muted/50 border-white/10"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
                   />
                 </div>
               </div>
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
+                  <Label htmlFor="password">Contraseña</Label>
                   <Link href="#" className="text-xs text-primary hover:underline">¿Olvidaste tu contraseña?</Link>
                 </div>
                 <div className="relative">
@@ -83,6 +119,8 @@ export default function LoginPage() {
                     placeholder="••••••••"
                     required 
                     className="bg-muted/50 border-white/10"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
                   />
                 </div>
               </div>
@@ -91,9 +129,11 @@ export default function LoginPage() {
                 className="w-full h-12 text-lg font-medium group" 
                 disabled={loading}
               >
-                {loading ? "Autenticando..." : (
+                {loading ? (
+                  <Loader2 className="h-5 w-5 animate-spin" />
+                ) : (
                   <>
-                    Sign In
+                    Iniciar Sesión
                     <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </>
                 )}
