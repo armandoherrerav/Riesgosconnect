@@ -1,35 +1,134 @@
 {
   "entities": {
+    "Company": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Company",
+      "type": "object",
+      "description": "Represents a client company or organization using Riesgos Connect, serving as the top-level entity for multi-tenancy.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Company entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "The official name of the company."
+        },
+        "address": {
+          "type": "string",
+          "description": "The physical address of the company."
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "The primary contact email for the company.",
+          "format": "email"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the company record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the company record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents an inspector or administrative user within a company, with role-based access.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the User entity (typically linked to an external authentication system)."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company this user belongs to. (Relationship: Company 1:N User)"
+        },
+        "email": {
+          "type": "string",
+          "description": "The user's email address, used for login and communication.",
+          "format": "email"
+        },
+        "firstName": {
+          "type": "string",
+          "description": "The first name of the user."
+        },
+        "lastName": {
+          "type": "string",
+          "description": "The last name of the user."
+        },
+        "role": {
+          "type": "string",
+          "description": "The role of the user within the application (e.g., 'inspector', 'admin')."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL to the user's profile image.",
+          "format": "uri"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the user record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the user record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "email",
+        "firstName",
+        "lastName",
+        "role",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
     "Client": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Client",
       "type": "object",
-      "description": "Represents a client for whom inspections are performed.",
+      "description": "Represents an external client or site for whom inspections are conducted.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Client entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that manages this client. (Relationship: Company 1:N Client)"
+        },
         "name": {
           "type": "string",
-          "description": "The full name of the client or organization."
-        },
-        "address": {
-          "type": "string",
-          "description": "The physical address of the client."
+          "description": "The name of the client or organization."
         },
         "contactPerson": {
           "type": "string",
-          "description": "The name of the primary contact person at the client's organization."
+          "description": "The main contact person at the client organization."
         },
         "contactEmail": {
           "type": "string",
-          "description": "The email address of the primary contact person.",
+          "description": "The contact email address for the client.",
           "format": "email"
         },
-        "contactPhone": {
+        "address": {
           "type": "string",
-          "description": "The phone number of the primary contact person."
+          "description": "The physical address of the client's site."
         },
         "createdAt": {
           "type": "string",
@@ -44,151 +143,160 @@
       },
       "required": [
         "id",
+        "companyId",
         "name",
-        "contactEmail"
+        "createdAt",
+        "updatedAt"
       ]
     },
-    "Inspector": {
+    "Module": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Inspector",
+      "title": "Module",
       "type": "object",
-      "description": "Represents an inspector user within the application, linked to an external authentication system.",
+      "description": "Represents a template for an inspection module (e.g., Perimeter, Illumination), potentially customized per company.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the Inspector entity, typically corresponding to an authentication system user ID."
+          "description": "Unique identifier for the Module entity."
         },
-        "firstName": {
+        "companyId": {
           "type": "string",
-          "description": "The first name of the inspector."
+          "description": "Reference to the Company this module template belongs to. (Relationship: Company 1:N Module)"
         },
-        "lastName": {
+        "name": {
           "type": "string",
-          "description": "The last name of the inspector."
+          "description": "The name of the inspection module (e.g., 'Perimeter', 'Access Control')."
         },
-        "email": {
+        "description": {
           "type": "string",
-          "description": "The email address of the inspector.",
-          "format": "email"
+          "description": "A description of the module's scope and purpose."
         },
-        "role": {
-          "type": "string",
-          "description": "The role of the inspector within the system (e.g., 'admin', 'inspector')."
+        "order": {
+          "type": "number",
+          "description": "The display order of the module within an inspection."
         },
         "createdAt": {
           "type": "string",
-          "description": "Timestamp when the inspector record was created.",
+          "description": "Timestamp when the module template was created.",
           "format": "date-time"
         },
         "updatedAt": {
           "type": "string",
-          "description": "Timestamp when the inspector record was last updated.",
+          "description": "Timestamp when the module template was last updated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
-        "firstName",
-        "lastName",
-        "email",
-        "role"
-      ]
-    },
-    "ChecklistModule": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "ChecklistModule",
-      "type": "object",
-      "description": "Defines a category or module for inspection items (e.g., Perimeter, Illumination).",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the ChecklistModule entity."
-        },
-        "name": {
-          "type": "string",
-          "description": "The name of the checklist module (e.g., 'Perimeter', 'Access Control')."
-        },
-        "description": {
-          "type": "string",
-          "description": "A detailed description of what the module covers."
-        },
-        "order": {
-          "type": "number",
-          "description": "The display order of the module in the UI."
-        }
-      },
-      "required": [
-        "id",
-        "name"
+        "companyId",
+        "name",
+        "order",
+        "createdAt",
+        "updatedAt"
       ]
     },
     "ChecklistItem": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "ChecklistItem",
       "type": "object",
-      "description": "Represents a single item within a checklist module that an inspector evaluates.",
+      "description": "Represents a template for an individual item within an inspection module checklist.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the ChecklistItem entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company this checklist item template belongs to. (Relationship: Company 1:N ChecklistItem)"
+        },
         "moduleId": {
           "type": "string",
-          "description": "Reference to the ChecklistModule this item belongs to. (Relationship: ChecklistModule 1:N ChecklistItem)"
+          "description": "Reference to the Module this checklist item belongs to. (Relationship: Module 1:N ChecklistItem)"
         },
-        "description": {
+        "question": {
           "type": "string",
-          "description": "The question or statement to be evaluated by the inspector (e.g., 'Is the perimeter fence intact?')."
+          "description": "The question or statement for the checklist item."
         },
-        "guidance": {
+        "category": {
           "type": "string",
-          "description": "Optional guidance or instruction for the inspector on how to evaluate this item."
+          "description": "An optional sub-category for the checklist item."
+        },
+        "scoreMin": {
+          "type": "number",
+          "description": "The minimum possible score for this item (e.g., 1)."
+        },
+        "scoreMax": {
+          "type": "number",
+          "description": "The maximum possible score for this item (e.g., 5)."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the checklist item template was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the checklist item template was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
         "moduleId",
-        "description"
+        "question",
+        "scoreMin",
+        "scoreMax",
+        "createdAt",
+        "updatedAt"
       ]
     },
     "Inspection": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Inspection",
       "type": "object",
-      "description": "Represents a single instance of a physical security inspection conducted for a client.",
+      "description": "Represents a single conducted inspection event for a client.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Inspection entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this inspection. (Relationship: Company 1:N Inspection)"
+        },
+        "inspectorId": {
+          "type": "string",
+          "description": "Reference to the User (inspector) who performed this inspection. (Relationship: User 1:N Inspection)"
+        },
         "clientId": {
           "type": "string",
           "description": "Reference to the Client for whom this inspection was performed. (Relationship: Client 1:N Inspection)"
         },
-        "inspectorId": {
-          "type": "string",
-          "description": "Reference to the Inspector who conducted this inspection. (Relationship: Inspector 1:N Inspection)"
-        },
         "inspectionDate": {
           "type": "string",
-          "description": "The date and time when the inspection was conducted.",
+          "description": "The date when the inspection was conducted.",
           "format": "date-time"
         },
         "status": {
           "type": "string",
-          "description": "The current status of the inspection (e.g., 'Draft', 'Completed', 'Awaiting Review', 'Report Generated')."
+          "description": "The current status of the inspection (e.g., 'Draft', 'Submitted', 'Completed')."
         },
         "location": {
           "type": "string",
-          "description": "A general description or address of the location inspected."
+          "description": "A descriptive name or address of the inspected location."
         },
-        "overallRiskLevel": {
-          "type": "string",
-          "description": "The calculated overall risk level for this inspection (e.g., 'Bajo', 'Medio Bajo', 'Medio Alto', 'Alto')."
+        "latitude": {
+          "type": "number",
+          "description": "GPS latitude of the overall inspection site."
         },
-        "previousInspectionId": {
-          "type": "string",
-          "description": "Optional reference to a previous inspection for the same client, used for follow-up and verification. (Relationship: Inspection 1:N Inspection)"
+        "longitude": {
+          "type": "number",
+          "description": "GPS longitude of the overall inspection site."
+        },
+        "overallScore": {
+          "type": "number",
+          "description": "The calculated aggregate score for the entire inspection."
         },
         "createdAt": {
           "type": "string",
@@ -199,308 +307,473 @@
           "type": "string",
           "description": "Timestamp when the inspection record was last updated.",
           "format": "date-time"
-        }
-      },
-      "required": [
-        "id",
-        "clientId",
-        "inspectorId",
-        "inspectionDate",
-        "status"
-      ]
-    },
-    "InspectionItemResponse": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "InspectionItemResponse",
-      "type": "object",
-      "description": "Records the inspector's evaluation for a specific checklist item during an inspection.",
-      "properties": {
-        "id": {
+        },
+        "submittedAt": {
           "type": "string",
-          "description": "Unique identifier for the InspectionItemResponse entity."
-        },
-        "inspectionId": {
-          "type": "string",
-          "description": "Reference to the Inspection this response belongs to. (Relationship: Inspection 1:N InspectionItemResponse)"
-        },
-        "checklistItemId": {
-          "type": "string",
-          "description": "Reference to the ChecklistItem being responded to. (Relationship: ChecklistItem 1:N InspectionItemResponse)"
-        },
-        "status": {
-          "type": "string",
-          "description": "The status logged by the inspector for this item (e.g., 'OK', 'Deficient', 'Critical')."
-        },
-        "score": {
-          "type": "number",
-          "description": "A numerical score (1-5) assigned by the inspector to this item."
-        },
-        "observations": {
-          "type": "string",
-          "description": "Detailed textual observations or comments from the inspector for this item."
-        },
-        "photoIds": {
-          "type": "array",
-          "description": "References to Photo entities attached to this inspection item response. (Relationship: Photo N:N InspectionItemResponse)",
-          "items": {
-            "type": "string"
-          }
-        },
-        "latitude": {
-          "type": "number",
-          "description": "GPS latitude coordinate where the observation was made."
-        },
-        "longitude": {
-          "type": "number",
-          "description": "GPS longitude coordinate where the observation was made."
-        },
-        "capturedAt": {
-          "type": "string",
-          "description": "Timestamp when this response was captured by the inspector.",
+          "description": "Timestamp when the inspection was officially submitted or finalized.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
+        "inspectorId",
+        "clientId",
+        "inspectionDate",
+        "status",
+        "location",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InspectionModule": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InspectionModule",
+      "type": "object",
+      "description": "Captures the specific data and summary for a Module within a particular Inspection.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InspectionModule entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this inspection module record. (Relationship: Company 1:N InspectionModule)"
+        },
+        "inspectionId": {
+          "type": "string",
+          "description": "Reference to the Inspection this module data belongs to. (Relationship: Inspection 1:N InspectionModule)"
+        },
+        "moduleId": {
+          "type": "string",
+          "description": "Reference to the Module template used for this inspection module. (Relationship: Module 1:N InspectionModule)"
+        },
+        "statusSummary": {
+          "type": "string",
+          "description": "An overall status summary for this module (e.g., 'OK', 'Deficient')."
+        },
+        "observations": {
+          "type": "string",
+          "description": "General observations or notes for the module within this inspection."
+        },
+        "moduleScore": {
+          "type": "number",
+          "description": "The calculated aggregate score for this specific module."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the inspection module record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the inspection module record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
         "inspectionId",
+        "moduleId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InspectionChecklistItem": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "InspectionChecklistItem",
+      "type": "object",
+      "description": "Records the specific status, observations, and score for a ChecklistItem within an InspectionModule.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the InspectionChecklistItem entity."
+        },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this checklist item record. (Relationship: Company 1:N InspectionChecklistItem)"
+        },
+        "inspectionId": {
+          "type": "string",
+          "description": "Reference to the overall Inspection this item belongs to. (Relationship: Inspection 1:N InspectionChecklistItem)"
+        },
+        "inspectionModuleId": {
+          "type": "string",
+          "description": "Reference to the InspectionModule this item is part of. (Relationship: InspectionModule 1:N InspectionChecklistItem)"
+        },
+        "checklistItemId": {
+          "type": "string",
+          "description": "Reference to the ChecklistItem template used for this item. (Relationship: ChecklistItem 1:N InspectionChecklistItem)"
+        },
+        "status": {
+          "type": "string",
+          "description": "The recorded status for this item (e.g., 'OK', 'Deficient', 'Critical')."
+        },
+        "observation": {
+          "type": "string",
+          "description": "Detailed observation or note by the inspector for this item."
+        },
+        "score": {
+          "type": "number",
+          "description": "The score assigned to this item (1-5)."
+        },
+        "photoIds": {
+          "type": "array",
+          "description": "References to Photo entities attached to this checklist item. (Relationship: Photo N:N InspectionChecklistItem)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the inspection checklist item record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the inspection checklist item record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "companyId",
+        "inspectionId",
+        "inspectionModuleId",
         "checklistItemId",
         "status",
         "score",
-        "capturedAt"
+        "createdAt",
+        "updatedAt"
       ]
     },
     "Photo": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Photo",
       "type": "object",
-      "description": "Stores metadata for a GPS-tagged photo uploaded during an inspection.",
+      "description": "Stores metadata about GPS-tagged photos attached to inspection items.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Photo entity."
         },
-        "url": {
+        "companyId": {
           "type": "string",
-          "description": "The URL to the photo file in cloud storage.",
+          "description": "Reference to the Company that owns this photo. (Relationship: Company 1:N Photo)"
+        },
+        "inspectionId": {
+          "type": "string",
+          "description": "Reference to the Inspection this photo belongs to. (Relationship: Inspection 1:N Photo)"
+        },
+        "inspectionChecklistItemId": {
+          "type": "string",
+          "description": "Reference to the InspectionChecklistItem this photo is associated with. (Relationship: InspectionChecklistItem 1:N Photo)"
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL to the full-resolution image stored in cloud storage.",
           "format": "uri"
         },
         "thumbnailUrl": {
           "type": "string",
-          "description": "Optional URL to a thumbnail version of the photo.",
+          "description": "URL to a smaller thumbnail version of the image.",
           "format": "uri"
-        },
-        "caption": {
-          "type": "string",
-          "description": "A descriptive caption for the photo."
         },
         "latitude": {
           "type": "number",
-          "description": "GPS latitude coordinate where the photo was taken."
+          "description": "GPS latitude where the photo was taken."
         },
         "longitude": {
           "type": "number",
-          "description": "GPS longitude coordinate where the photo was taken."
+          "description": "GPS longitude where the photo was taken."
         },
-        "takenAt": {
+        "timestamp": {
           "type": "string",
-          "description": "Timestamp when the photo was taken.",
+          "description": "Timestamp when the photo was originally captured.",
           "format": "date-time"
         },
-        "uploadedByInspectorId": {
+        "description": {
           "type": "string",
-          "description": "Reference to the Inspector who uploaded this photo. (Relationship: Inspector 1:N Photo)"
+          "description": "An optional descriptive caption for the photo."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the photo record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the photo record was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
-        "url",
-        "takenAt"
+        "companyId",
+        "inspectionId",
+        "inspectionChecklistItemId",
+        "imageUrl",
+        "latitude",
+        "longitude",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
       ]
     },
     "Vulnerability": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Vulnerability",
       "type": "object",
-      "description": "Represents a physical vulnerability identified during an inspection.",
+      "description": "Represents a physical vulnerability identified by the AI tool within an inspection.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Vulnerability entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this vulnerability record. (Relationship: Company 1:N Vulnerability)"
+        },
         "inspectionId": {
           "type": "string",
-          "description": "Reference to the Inspection where this vulnerability was identified. (Relationship: Inspection 1:N Vulnerability)"
+          "description": "Reference to the Inspection where this vulnerability was found. (Relationship: Inspection 1:N Vulnerability)"
         },
-        "inspectionItemResponseId": {
+        "inspectionModuleId": {
           "type": "string",
-          "description": "Reference to the specific InspectionItemResponse that led to the identification of this vulnerability. (Relationship: InspectionItemResponse 1:N Vulnerability)"
+          "description": "Reference to the InspectionModule where this vulnerability was found. (Relationship: InspectionModule 1:N Vulnerability)"
         },
-        "category": {
+        "checklistItemIds": {
+          "type": "array",
+          "description": "References to InspectionChecklistItem entities that contributed to identifying this vulnerability. (Relationship: InspectionChecklistItem N:N Vulnerability)",
+          "items": {
+            "type": "string"
+          }
+        },
+        "name": {
           "type": "string",
-          "description": "The category of the vulnerability (e.g., 'Perimeter Weakness', 'Access Control Flaw')."
+          "description": "A concise name or title for the identified vulnerability."
         },
         "description": {
           "type": "string",
           "description": "A detailed description of the vulnerability."
         },
+        "category": {
+          "type": "string",
+          "description": "Categorization of the vulnerability (e.g., 'Physical Access', 'Structural')."
+        },
         "severity": {
           "type": "string",
-          "description": "The severity level of the vulnerability (e.g., 'High', 'Medium', 'Low')."
+          "description": "The calculated severity level of the vulnerability (e.g., 'High', 'Medium', 'Low')."
         },
-        "identifiedAt": {
+        "detectedAt": {
           "type": "string",
-          "description": "Timestamp when the vulnerability was identified.",
+          "description": "Timestamp when the AI tool identified this vulnerability.",
           "format": "date-time"
         },
-        "status": {
+        "createdAt": {
           "type": "string",
-          "description": "The current status of the vulnerability (e.g., 'Open', 'Mitigated', 'Acknowledged')."
+          "description": "Timestamp when the vulnerability record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the vulnerability record was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
         "inspectionId",
-        "inspectionItemResponseId",
-        "category",
+        "inspectionModuleId",
+        "name",
         "description",
+        "category",
         "severity",
-        "identifiedAt",
-        "status"
+        "detectedAt",
+        "createdAt",
+        "updatedAt"
       ]
     },
     "RiskAnalysis": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "RiskAnalysis",
       "type": "object",
-      "description": "Stores the results of the automated risk analysis for an inspection, including 5x5 matrix and Mosler Matrix scores.",
+      "description": "Stores the results of the 5x5 matrix and Mosler Matrix calculations for a specific vulnerability.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the RiskAnalysis entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this risk analysis record. (Relationship: Company 1:N RiskAnalysis)"
+        },
         "inspectionId": {
           "type": "string",
-          "description": "Reference to the Inspection this risk analysis is for. (Relationship: Inspection 1:N RiskAnalysis)"
+          "description": "Reference to the Inspection this analysis belongs to. (Relationship: Inspection 1:N RiskAnalysis)"
         },
-        "probability": {
-          "type": "number",
-          "description": "The probability score from the 5x5 probability-impact matrix."
-        },
-        "impact": {
-          "type": "number",
-          "description": "The impact score from the 5x5 probability-impact matrix."
-        },
-        "overallRiskLevel": {
+        "vulnerabilityId": {
           "type": "string",
-          "description": "The overall qualitative risk level derived from the analysis (e.g., 'Bajo', 'Medio Bajo', 'Medio Alto', 'Alto')."
+          "description": "Reference to the Vulnerability this risk analysis is associated with. (Relationship: Vulnerability 1:N RiskAnalysis)"
         },
-        "moslerImpact": {
+        "probabilityScore": {
           "type": "number",
-          "description": "The 'Impact' (I) component of the Mosler Matrix (I = FxS)."
+          "description": "The probability score derived from the 5x5 matrix."
         },
-        "moslerDependence": {
+        "impactScore": {
           "type": "number",
-          "description": "The 'Dependence' (D) component of the Mosler Matrix (D = PxE)."
+          "description": "The impact score derived from the 5x5 matrix."
         },
-        "moslerCriticity": {
-          "type": "number",
-          "description": "The 'Criticity' (C) component of the Mosler Matrix (C = I+D)."
-        },
-        "moslerProbableRecurrence": {
-          "type": "number",
-          "description": "The 'Probable Recurrence' (PR) component of the Mosler Matrix (PR = AxV)."
-        },
-        "moslerEstimatedRisk": {
-          "type": "number",
-          "description": "The 'Estimated Risk' (ER) component of the Mosler Matrix (ER = CxPR)."
-        },
-        "calculatedAt": {
+        "riskLevel5x5": {
           "type": "string",
-          "description": "Timestamp when the risk analysis was performed.",
+          "description": "The classified risk level based on the 5x5 matrix (e.g., 'Bajo', 'Medio Bajo', 'Medio Alto', 'Alto')."
+        },
+        "moslerFxS": {
+          "type": "number",
+          "description": "Mosler Matrix 'I' (Importancia/Importance) value."
+        },
+        "moslerPxE": {
+          "type": "number",
+          "description": "Mosler Matrix 'D' (Daño/Damage) value."
+        },
+        "moslerC": {
+          "type": "number",
+          "description": "Mosler Matrix 'C' (Costo/Cost) value."
+        },
+        "moslerAxV": {
+          "type": "number",
+          "description": "Mosler Matrix 'PR' (Probabilidad/Probability) value."
+        },
+        "moslerCxPR": {
+          "type": "number",
+          "description": "Mosler Matrix 'ER' (Riesgo Esperado/Expected Risk) value."
+        },
+        "riskClassificationMosler": {
+          "type": "string",
+          "description": "The classified risk level based on the Mosler Matrix (e.g., 'Bajo', 'Medio Bajo', 'Medio Alto', 'Alto')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the risk analysis record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the risk analysis record was last updated.",
           "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
         "inspectionId",
-        "probability",
-        "impact",
-        "overallRiskLevel",
-        "calculatedAt"
+        "vulnerabilityId",
+        "probabilityScore",
+        "impactScore",
+        "riskLevel5x5",
+        "moslerFxS",
+        "moslerPxE",
+        "moslerC",
+        "moslerAxV",
+        "moslerCxPR",
+        "riskClassificationMosler",
+        "createdAt",
+        "updatedAt"
       ]
     },
     "Recommendation": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Recommendation",
       "type": "object",
-      "description": "Represents an AI-generated recommendation for risk mitigation based on identified vulnerabilities.",
+      "description": "Stores AI-generated recommendations for risk mitigation based on identified vulnerabilities and risk analysis.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Recommendation entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this recommendation record. (Relationship: Company 1:N Recommendation)"
+        },
         "inspectionId": {
           "type": "string",
-          "description": "Reference to the Inspection where this recommendation was generated. (Relationship: Inspection 1:N Recommendation)"
+          "description": "Reference to the Inspection this recommendation belongs to. (Relationship: Inspection 1:N Recommendation)"
         },
         "vulnerabilityId": {
           "type": "string",
-          "description": "Reference to the Vulnerability that this recommendation aims to mitigate. (Relationship: Vulnerability 1:N Recommendation)"
+          "description": "Reference to the Vulnerability this recommendation addresses. (Relationship: Vulnerability 1:N Recommendation)"
+        },
+        "riskAnalysisId": {
+          "type": "string",
+          "description": "Reference to the RiskAnalysis that informed this recommendation. (Relationship: RiskAnalysis 1:N Recommendation)"
         },
         "description": {
           "type": "string",
-          "description": "A detailed description of the recommendation."
+          "description": "The detailed description of the recommendation."
         },
         "mitigationStrategy": {
           "type": "string",
-          "description": "The recommended mitigation strategy (e.g., 'Transfer', 'Acceptance', 'Avoidance')."
+          "description": "The type of mitigation strategy suggested (e.g., 'Transfer', 'Acceptance', 'Avoidance', 'Reduction')."
         },
         "priority": {
           "type": "string",
           "description": "The priority level of the recommendation (e.g., 'High', 'Medium', 'Low')."
         },
-        "status": {
-          "type": "string",
-          "description": "The current status of the recommendation (e.g., 'Proposed', 'Implemented', 'Rejected', 'Pending')."
+        "costEstimate": {
+          "type": "number",
+          "description": "An optional estimated cost associated with implementing the recommendation."
         },
-        "generatedAt": {
+        "implementationTimeline": {
           "type": "string",
-          "description": "Timestamp when the recommendation was generated.",
+          "description": "An optional estimated timeline for implementing the recommendation (e.g., '3 months', 'Ongoing')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when the recommendation record was created.",
           "format": "date-time"
         },
-        "addressedInInspectionId": {
+        "updatedAt": {
           "type": "string",
-          "description": "Optional reference to a subsequent Inspection where this recommendation was confirmed as addressed. (Relationship: Inspection 1:N Recommendation)"
+          "description": "Timestamp when the recommendation record was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
         "inspectionId",
         "vulnerabilityId",
+        "riskAnalysisId",
         "description",
         "mitigationStrategy",
         "priority",
-        "status",
-        "generatedAt"
+        "createdAt",
+        "updatedAt"
       ]
     },
     "Report": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Report",
       "type": "object",
-      "description": "Represents a comprehensive PDF report generated from an inspection.",
+      "description": "Stores metadata about generated PDF inspection reports.",
       "properties": {
         "id": {
           "type": "string",
           "description": "Unique identifier for the Report entity."
         },
+        "companyId": {
+          "type": "string",
+          "description": "Reference to the Company that owns this report. (Relationship: Company 1:N Report)"
+        },
         "inspectionId": {
           "type": "string",
-          "description": "Reference to the Inspection that this report details. (Relationship: Inspection 1:N Report)"
+          "description": "Reference to the Inspection this report corresponds to. (Relationship: Inspection 1:N Report)"
         },
         "reportUrl": {
           "type": "string",
-          "description": "The URL to the generated PDF report file in cloud storage.",
+          "description": "URL to the generated PDF report in cloud storage.",
           "format": "uri"
         },
         "generatedAt": {
@@ -508,21 +781,34 @@
           "description": "Timestamp when the report was generated.",
           "format": "date-time"
         },
-        "digitalSignatureUrl": {
+        "signedByUserId": {
           "type": "string",
-          "description": "Optional URL to an image or file representing the digital signature on the report.",
+          "description": "Optional reference to the User who digitally signed the report. (Relationship: User 1:N Report)"
+        },
+        "signatureImageUrl": {
+          "type": "string",
+          "description": "Optional URL to the image of the digital signature.",
           "format": "uri"
         },
-        "version": {
+        "createdAt": {
           "type": "string",
-          "description": "The version number of the report, useful for tracking revisions."
+          "description": "Timestamp when the report record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when the report record was last updated.",
+          "format": "date-time"
         }
       },
       "required": [
         "id",
+        "companyId",
         "inspectionId",
         "reportUrl",
-        "generatedAt"
+        "generatedAt",
+        "createdAt",
+        "updatedAt"
       ]
     }
   },
@@ -535,246 +821,302 @@
   "firestore": {
     "structure": [
       {
-        "path": "/inspectors/{inspectorId}",
+        "path": "/companies/{companyId}",
         "definition": {
-          "entityName": "Inspector",
+          "entityName": "Company",
           "schema": {
-            "$ref": "#/backend/entities/Inspector"
+            "$ref": "#/backend/entities/Company"
           },
-          "description": "Stores individual inspector profiles. Documents are owned by the respective user's UID. Primarily for managing inspector's personal data and roles. Accessible by the inspector themselves or by administrators.",
+          "description": "Top-level collection for each client company. Serves as the root of the multi-tenant data structure. All company-specific data is nested under this path.",
           "params": [
             {
-              "name": "inspectorId",
-              "description": "The unique identifier (UID) of the inspector, matching 'request.auth.uid'."
+              "name": "companyId",
+              "description": "Unique identifier for the company."
             }
           ]
         }
       },
       {
-        "path": "/roles_admin/{adminUid}",
+        "path": "/users/{userId}",
         "definition": {
-          "entityName": "adminRole",
+          "entityName": "User",
           "schema": {
-            "$ref": "#/backend/entities/Inspector"
+            "$ref": "#/backend/entities/User"
           },
-          "description": "A collection used for Database Access Control (DBAC). The mere existence of a document at this path signifies that the `adminUid` possesses administrative privileges. This is an implicit entity for authorization, not a full data schema.",
+          "description": "Stores user profiles and authorization context (companyId, role). This collection is global, allowing users to be authenticated and their companyId retrieved without needing to know their company path first. Includes denormalized 'companyId' for authorization lookup.",
           "params": [
             {
-              "name": "adminUid",
-              "description": "The unique identifier (UID) of an administrator."
+              "name": "userId",
+              "description": "Unique identifier for the user, matching Firebase Authentication UID."
             }
           ]
         }
       },
       {
-        "path": "/clients/{clientId}",
+        "path": "/companies/{companyId}/clients/{clientId}",
         "definition": {
           "entityName": "Client",
           "schema": {
             "$ref": "#/backend/entities/Client"
           },
-          "description": "Stores records for each client. Includes denormalized 'inspectorIds' array to easily query clients associated with an inspector, supporting QAPs for client listing. Accessible by authorized inspectors and administrators.",
+          "description": "Clients associated with a specific company. Access is restricted by the parent companyId. Includes denormalized 'companyId' for authorization independence.",
           "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier of the parent company."
+            },
             {
               "name": "clientId",
-              "description": "The unique identifier for the client."
+              "description": "Unique identifier for the client."
             }
           ]
         }
       },
       {
-        "path": "/checklistModules/{moduleId}",
+        "path": "/companies/{companyId}/modules/{moduleId}",
         "definition": {
-          "entityName": "ChecklistModule",
+          "entityName": "Module",
           "schema": {
-            "$ref": "#/backend/entities/ChecklistModule"
+            "$ref": "#/backend/entities/Module"
           },
-          "description": "Defines global categories or modules for inspection checklists. Read-only for inspectors, writable by administrators.",
+          "description": "Templates for inspection modules, customized per company. Access is restricted by the parent companyId. Includes denormalized 'companyId' for authorization independence.",
           "params": [
             {
+              "name": "companyId",
+              "description": "Unique identifier of the parent company."
+            },
+            {
               "name": "moduleId",
-              "description": "The unique identifier for the checklist module."
+              "description": "Unique identifier for the module template."
             }
           ]
         }
       },
       {
-        "path": "/checklistModules/{moduleId}/items/{itemId}",
+        "path": "/companies/{companyId}/modules/{moduleId}/checklistItems/{checklistItemId}",
         "definition": {
           "entityName": "ChecklistItem",
           "schema": {
             "$ref": "#/backend/entities/ChecklistItem"
           },
-          "description": "Stores individual checklist items belonging to a specific module. Read-only for inspectors, writable by administrators.",
+          "description": "Templates for checklist items within a specific module, customized per company. Access is restricted by the parent companyId. Includes denormalized 'companyId' and 'moduleId' for authorization independence.",
           "params": [
             {
-              "name": "moduleId",
-              "description": "The unique identifier of the parent checklist module."
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
             },
             {
-              "name": "itemId",
-              "description": "The unique identifier for the checklist item."
+              "name": "moduleId",
+              "description": "Unique identifier of the parent module template."
+            },
+            {
+              "name": "checklistItemId",
+              "description": "Unique identifier for the checklist item template."
             }
           ]
         }
       },
       {
-        "path": "/clients/{clientId}/inspections/{inspectionId}",
+        "path": "/companies/{companyId}/inspections/{inspectionId}",
         "definition": {
           "entityName": "Inspection",
           "schema": {
             "$ref": "#/backend/entities/Inspection"
           },
-          "description": "Main collection for all inspections, nested under their respective clients. Includes denormalized 'clientName' and 'inspectorEmail' for authorization independence and QAP, preventing 'get()' calls in rules. Writable by the assigned inspector or administrators, readable by the assigned inspector and administrators.",
+          "description": "Records of individual inspection events conducted for a client, owned by a company. Access is restricted by the parent companyId. Includes denormalized 'companyId' for authorization independence.",
           "params": [
             {
-              "name": "clientId",
-              "description": "The unique identifier of the client associated with this inspection."
+              "name": "companyId",
+              "description": "Unique identifier of the parent company."
             },
             {
               "name": "inspectionId",
-              "description": "The unique identifier for the inspection."
+              "description": "Unique identifier for the inspection."
             }
           ]
         }
       },
       {
-        "path": "/clients/{clientId}/inspections/{inspectionId}/itemResponses/{itemResponseId}",
+        "path": "/companies/{companyId}/inspections/{inspectionId}/inspectionModules/{inspectionModuleId}",
         "definition": {
-          "entityName": "InspectionItemResponse",
+          "entityName": "InspectionModule",
           "schema": {
-            "$ref": "#/backend/entities/InspectionItemResponse"
+            "$ref": "#/backend/entities/InspectionModule"
           },
-          "description": "Records the inspector's responses for each checklist item during an inspection. Includes denormalized 'clientId', 'inspectorId', 'clientName', and 'inspectorEmail' from the parent inspection for authorization independence. Accessible by the assigned inspector and administrators.",
+          "description": "Specific data and summary for a module within a particular inspection. Access is restricted by the root companyId. Includes denormalized 'companyId' and 'inspectionId' for authorization independence.",
           "params": [
             {
-              "name": "clientId",
-              "description": "The unique identifier of the client."
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
             },
             {
               "name": "inspectionId",
-              "description": "The unique identifier of the parent inspection."
+              "description": "Unique identifier of the parent inspection."
             },
             {
-              "name": "itemResponseId",
-              "description": "The unique identifier for the inspection item response."
+              "name": "inspectionModuleId",
+              "description": "Unique identifier for the inspection module data."
             }
           ]
         }
       },
       {
-        "path": "/clients/{clientId}/inspections/{inspectionId}/vulnerabilities/{vulnerabilityId}",
+        "path": "/companies/{companyId}/inspections/{inspectionId}/inspectionModules/{inspectionModuleId}/checklistItems/{inspectionChecklistItemId}",
         "definition": {
-          "entityName": "Vulnerability",
+          "entityName": "InspectionChecklistItem",
           "schema": {
-            "$ref": "#/backend/entities/Vulnerability"
+            "$ref": "#/backend/entities/InspectionChecklistItem"
           },
-          "description": "Details identified vulnerabilities from an inspection. Includes denormalized 'clientId', 'inspectorId', 'clientName', and 'inspectorEmail' for authorization independence. Accessible by the assigned inspector and administrators.",
+          "description": "Records the status, observations, and score for a checklist item within an inspection module. Access is restricted by the root companyId. Includes denormalized 'companyId', 'inspectionId', and 'inspectionModuleId' for authorization independence.",
           "params": [
             {
-              "name": "clientId",
-              "description": "The unique identifier of the client."
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
             },
             {
               "name": "inspectionId",
-              "description": "The unique identifier of the parent inspection."
+              "description": "Unique identifier of the parent inspection."
             },
             {
-              "name": "vulnerabilityId",
-              "description": "The unique identifier for the vulnerability."
+              "name": "inspectionModuleId",
+              "description": "Unique identifier of the parent inspection module."
+            },
+            {
+              "name": "inspectionChecklistItemId",
+              "description": "Unique identifier for the inspection checklist item data."
             }
           ]
         }
       },
       {
-        "path": "/clients/{clientId}/inspections/{inspectionId}/riskAnalyses/{riskAnalysisId}",
-        "definition": {
-          "entityName": "RiskAnalysis",
-          "schema": {
-            "$ref": "#/backend/entities/RiskAnalysis"
-          },
-          "description": "Stores the automated risk analysis results for an inspection. Includes denormalized 'clientId', 'inspectorId', 'clientName', and 'inspectorEmail' for authorization independence. Accessible by the assigned inspector and administrators.",
-          "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier of the client."
-            },
-            {
-              "name": "inspectionId",
-              "description": "The unique identifier of the parent inspection."
-            },
-            {
-              "name": "riskAnalysisId",
-              "description": "The unique identifier for the risk analysis."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/clients/{clientId}/inspections/{inspectionId}/recommendations/{recommendationId}",
-        "definition": {
-          "entityName": "Recommendation",
-          "schema": {
-            "$ref": "#/backend/entities/Recommendation"
-          },
-          "description": "Contains AI-generated recommendations for risk mitigation. Includes denormalized 'clientId', 'inspectorId', 'clientName', and 'inspectorEmail' for authorization independence. Accessible by the assigned inspector and administrators.",
-          "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier of the client."
-            },
-            {
-              "name": "inspectionId",
-              "description": "The unique identifier of the parent inspection."
-            },
-            {
-              "name": "recommendationId",
-              "description": "The unique identifier for the recommendation."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/clients/{clientId}/inspections/{inspectionId}/reports/{reportId}",
-        "definition": {
-          "entityName": "Report",
-          "schema": {
-            "$ref": "#/backend/entities/Report"
-          },
-          "description": "Stores metadata for generated PDF reports. Includes denormalized 'clientId', 'inspectorId', 'clientName', and 'inspectorEmail' for authorization independence, crucial for 'revisar los reportes por cada cliente'. Accessible by the assigned inspector and administrators.",
-          "params": [
-            {
-              "name": "clientId",
-              "description": "The unique identifier of the client."
-            },
-            {
-              "name": "inspectionId",
-              "description": "The unique identifier of the parent inspection."
-            },
-            {
-              "name": "reportId",
-              "description": "The unique identifier for the report."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/photos/{photoId}",
+        "path": "/companies/{companyId}/inspections/{inspectionId}/photos/{photoId}",
         "definition": {
           "entityName": "Photo",
           "schema": {
             "$ref": "#/backend/entities/Photo"
           },
-          "description": "Stores metadata for GPS-tagged photos. Includes denormalized 'clientId' and 'inspectionId' for authorization independence, alongside 'uploadedByInspectorId'. This allows for QAP (querying photos by inspection or client) without 'get()' calls in rules. Writable by the uploader, readable by the uploader and administrators, and any inspector authorized to view the associated inspection.",
+          "description": "Metadata for GPS-tagged photos associated with an inspection, nested directly under inspection for easier retrieval of all photos. Access is restricted by the root companyId. Includes denormalized 'companyId' and 'inspectionId' for authorization independence.",
           "params": [
             {
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier of the parent inspection."
+            },
+            {
               "name": "photoId",
-              "description": "The unique identifier for the photo."
+              "description": "Unique identifier for the photo."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/inspections/{inspectionId}/vulnerabilities/{vulnerabilityId}",
+        "definition": {
+          "entityName": "Vulnerability",
+          "schema": {
+            "$ref": "#/backend/entities/Vulnerability"
+          },
+          "description": "Identified physical vulnerabilities within an inspection. Access is restricted by the root companyId. Includes denormalized 'companyId' and 'inspectionId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier of the parent inspection."
+            },
+            {
+              "name": "vulnerabilityId",
+              "description": "Unique identifier for the vulnerability."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/inspections/{inspectionId}/vulnerabilities/{vulnerabilityId}/riskAnalyses/{riskAnalysisId}",
+        "definition": {
+          "entityName": "RiskAnalysis",
+          "schema": {
+            "$ref": "#/backend/entities/RiskAnalysis"
+          },
+          "description": "Results of 5x5 matrix and Mosler Matrix calculations for a specific vulnerability. Access is restricted by the root companyId. Includes denormalized 'companyId', 'inspectionId', and 'vulnerabilityId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier of the parent inspection."
+            },
+            {
+              "name": "vulnerabilityId",
+              "description": "Unique identifier of the parent vulnerability."
+            },
+            {
+              "name": "riskAnalysisId",
+              "description": "Unique identifier for the risk analysis."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/inspections/{inspectionId}/vulnerabilities/{vulnerabilityId}/recommendations/{recommendationId}",
+        "definition": {
+          "entityName": "Recommendation",
+          "schema": {
+            "$ref": "#/backend/entities/Recommendation"
+          },
+          "description": "AI-generated recommendations for risk mitigation. Access is restricted by the root companyId. Includes denormalized 'companyId', 'inspectionId', and 'vulnerabilityId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier of the parent inspection."
+            },
+            {
+              "name": "vulnerabilityId",
+              "description": "Unique identifier of the parent vulnerability."
+            },
+            {
+              "name": "recommendationId",
+              "description": "Unique identifier for the recommendation."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/companies/{companyId}/inspections/{inspectionId}/reports/{reportId}",
+        "definition": {
+          "entityName": "Report",
+          "schema": {
+            "$ref": "#/backend/entities/Report"
+          },
+          "description": "Metadata for generated PDF inspection reports. Access is restricted by the root companyId. Includes denormalized 'companyId' and 'inspectionId' for authorization independence.",
+          "params": [
+            {
+              "name": "companyId",
+              "description": "Unique identifier of the root company."
+            },
+            {
+              "name": "inspectionId",
+              "description": "Unique identifier of the parent inspection."
+            },
+            {
+              "name": "reportId",
+              "description": "Unique identifier for the report."
             }
           ]
         }
       }
     ],
-    "reasoning": "The proposed Firestore structure prioritizes secure, scalable, and debuggable authorization by strictly adhering to the core design principles, especially Authorization Independence via Denormalization and Structural Segregation. \n\n**Authorization Independence (CRITICAL) & Denormalization:**\nTo eliminate the need for `get()` calls in security rules, crucial authorization context (`clientId`, `inspectorId`, `clientName`, `inspectorEmail`) is denormalized across related documents. \n*   The top-level `Client` document includes an `inspectorIds` array, containing UIDs of all inspectors who have conducted an inspection for that client. This allows an inspector to query and access client details they are authorized for without looking up individual inspections. \n*   All `Inspection` documents (and their subcollections: `itemResponses`, `vulnerabilities`, `riskAnalyses`, `recommendations`, `reports`) directly contain the `clientId`, `inspectorId` (who performed the inspection), `clientName`, and `inspectorEmail`. This means any document related to an inspection can be authorized by checking `request.auth.uid == resource.data.inspectorId` or admin role, without needing to `get()` the parent `Inspection` document or the `Client` document.\n*   `Photo` documents, stored in a top-level collection for flexibility, also denormalize `clientId` and `inspectionId` alongside `uploadedByInspectorId`. This allows photos to be independently secured and queried based on the inspection they belong to, enabling `list` queries for photos related to an authorized inspection without `get()` calls.\n\n**QAPs (Rules are not Filters):**\nThe structural segregation and denormalization strategy directly enable secure and efficient `list` operations (QAPs):\n*   **Client Access:** An inspector can list all `clients` they are associated with by querying `clients.where('inspectorIds', 'array-contains', request.auth.uid)`. The security rule then verifies `request.auth.uid in resource.data.inspectorIds`. This prevents inspectors from seeing clients they have no relationship with, directly supporting 'revisar los reportes por cada cliente' at the client selection stage.\n*   **Inspection Access:** For a given client, an inspector can list all `inspections` they performed using `/clients/{clientId}/inspections.where('inspectorId', '==', request.auth.uid)`. The security rule verifies `request.auth.uid == resource.data.inspectorId`. \n*   **Report Access:** Similarly, to 'revisar los reportes por cada cliente', an inspector can list `reports` within an authorized inspection path (`/clients/{clientId}/inspections/{inspectionId}/reports`) using `reports.where('inspectorId', '==', request.auth.uid)`. The rule `request.auth.uid == resource.data.inspectorId` on each report document ensures only authorized inspectors can view them.\n*   **Checklist & Template Access:** `ChecklistModule` and `ChecklistItem` are stored in top-level collections, accessible read-only by all authenticated inspectors (or specific roles), enabling global template access without per-user authorization checks.\n\n**Structural Segregation & Access Modeling:**\n*   **Private User Data:** `inspectors/{inspectorId}` provides private storage for each inspector's profile, secured by path-based ownership. \n*   **Global Roles:** `/roles_admin/{adminUid}` implements DBAC by checking for the existence of a document with the user's UID for administrative privileges.\n*   **Hierarchical Client-Centric Data:** The structure `/clients/{clientId}/inspections/{inspectionId}/...` clearly segments data per client and then per inspection, simplifying rules that naturally follow this hierarchy. All subcollections of `Inspection` (`itemResponses`, `vulnerabilities`, `riskAnalyses`, `recommendations`, `reports`) inherit this structure, ensuring their security context is explicitly tied to their parent inspection and client, reinforced by denormalization.\n*   **Global Templates:** `checklistModules` and their `items` are globally accessible templates, suitable for all inspectors to read and use.\n\nThis design ensures that security rules are simple, atomic, and efficient, as all authorization decisions can be made directly from the document being accessed or related documents at the same hierarchical level, without cross-document `get()` calls."
+    "reasoning": "The Firestore structure for 'Riesgos Connect' is designed with a strong emphasis on multi-tenancy, ensuring that users can only access data pertaining to their specific company (`companyId`). This is achieved by making `companyId` the foundational element for data segregation and authorization, strictly adhering to the core design principles of Authorization Independence, Structural Segregation, and QAPs.\n\n**Authorization Independence via Denormalization:**\nThe most critical aspect of this design is that every entity document, except for the `Company` itself, includes a `companyId` field. This `companyId` is consistently denormalized into the document data itself, even for deeply nested subcollections like `InspectionChecklistItem`, `Photo`, `Vulnerability`, `RiskAnalysis`, `Recommendation`, and `Report`. For example, a document in `/companies/{companyId}/inspections/{inspectionId}/inspectionModules/{inspectionModuleId}/checklistItems/{inspectionChecklistItemId}` will contain `companyId`, `inspectionId`, and `inspectionModuleId` fields. This strategy eliminates the need for `get()` calls to parent documents in Firestore Security Rules to determine authorization context. Instead, rules can directly compare `request.auth.uid`'s associated `companyId` (retrieved once from their `/users/{userId}` profile) with `resource.data.companyId` or the `{companyId}` wildcard in the path, ensuring atomic and efficient permission checks.\n\n**Structural Segregation for QAPs (Secure List Operations):**\nThe entire data model for company-specific entities (Clients, Modules, Inspections, etc.) is structurally segregated under a top-level `/companies/{companyId}/` collection. This means all documents within any subcollection like `/companies/{companyId}/clients` or `/companies/{companyId}/inspections` inherently belong to the `companyId` specified in the path. This structure directly enables **Query Against Path Segments (QAPs)**. When a user queries a collection (e.g., `db.collection('companies/{myCompanyId}/inspections')`), the `companyId` is explicitly provided in the path by the client. Security rules can then easily verify that the `companyId` in the path matches the authenticated user's `companyId`, ensuring that `list` operations are implicitly filtered by security rules without needing expensive database queries in the rules themselves. For example, a rule would simply be `allow read: if request.auth.uid != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.companyId == companyId;`. This makes rules simple, robust, and highly performant for listing operations.\n\n**DBAC and User Management:**\n`User` entities are stored in a top-level collection `/users/{userId}`. Each `User` document stores its own `companyId` and `role`. This allows for a single, efficient lookup of `request.auth.uid` to determine the user's `companyId` and `role` without affecting the atomicity of operations on company-specific data. This separation ensures user-specific data (like profile and authorization context) is distinct but linked to the company data through `companyId`.\n\n**Hierarchical Path Structure:**\nNested relationships within an inspection (e.g., `Inspection` -> `InspectionModule` -> `InspectionChecklistItem`) are naturally modeled using subcollections. This ensures data co-location, simplifies queries for related items, and maintains a clear logical hierarchy. Each nested entity continues to carry the `companyId` and its parent `id` (`inspectionId`, `inspectionModuleId`) to maintain authorization independence and facilitate localized data access."
   }
 }

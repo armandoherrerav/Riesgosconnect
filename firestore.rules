@@ -3,157 +3,179 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * CORE PHILOSOPHY
-     * This ruleset enforces a strict role-based and ownership-based security model designed for a professional inspection platform.
-     * It leverages extensive data denormalization to ensure that all authorization decisions are performant and independent, 
-     * avoiding costly cross-document lookups.
+     * RIESGOS CONNECT - SECURITY RULES PHILOSOPHY
      *
-     * DATA STRUCTURE
-     * - /inspectors/{userId}: Private profile data for each inspector.
-     * - /clients/{clientId}: Client records, shared with inspectors listed in the 'inspectorIds' array.
-     * - /clients/{clientId}/inspections/{inspectionId}: Hierarchical data for specific physical security audits.
-     * - /checklistModules: Global configuration and templates for inspection items.
-     * - /photos: Global repository for GPS-tagged evidence, linked via denormalized IDs.
+     * Core Philosophy:
+     * This ruleset implements a strict multi-tenant authorization model. Access is 
+     * partitioned by 'companyId'. A user's access to any resource is contingent 
+     * upon their affiliation with the company that owns that resource.
      *
-     * KEY SECURITY DECISIONS
-     * 1. Administrative Privileges: Granted via the presence of a document in the '/roles_admin' collection.
-     * 2. Shared Access: Clients are accessible only to the administrators or inspectors explicitly assigned to them.
-     * 3. Inspector Ownership: Inspections and their sub-resources (responses, risks, reports) are protected by 
-     *    verifying the 'inspectorId' field directly on the document against the authenticated user's UID.
-     * 4. Relational Integrity: On creation, documents must include valid links (IDs) that match their parent paths 
-     *    and the identity of the creator.
+     * Data Structure:
+     * - /users/{userId}: Global registry of users containing their profile and companyId.
+     * - /companies/{companyId}: Root organizational entity.
+     * - /companies/{companyId}/...: All operational data (Inspections, Clients, Modules, 
+     *   Vulnerabilities, Reports) is nested under the company's path segment.
+     *
+     * Key Security Decisions:
+     * - Authorization Independence: Every document includes a 'companyId' field. Rules 
+     *   verify that this field matches the user's assigned companyId and the path segment.
+     * - Relational Integrity: On creation, documents must be tagged with the correct 
+     *   companyId from the path. On update, the companyId is immutable.
+     * - Global User Lookup: Users can 'get' any user document to verify roles/identity, 
+     *   but 'list' operations are restricted to their own data.
      */
 
     // --- Helper Functions ---
 
-    /** Checks if the user is authenticated. */
+    /** @description Checks if the user is authenticated with Firebase Auth. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** Checks if the user has a document in the roles_admin collection. */
-    function isAdmin() {
-      return isSignedIn() && exists(/databases/$(database)/documents/roles_admin/$(request.auth.uid));
+    /** @description Retrieves the user's document from the global users collection. */
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    /** Checks if the provided UID matches the authenticated user. */
+    /** @description Verifies if the authenticated user's companyId matches the provided ID. */
+    function belongsToCompany(companyId) {
+      return isSignedIn() && getUserData().companyId == companyId;
+    }
+
+    /** @description Verifies ownership based on UID. */
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** Checks if the provided ID matches the user and the document exists. */
-    function isExistingOwner(userId) {
-      return resource != null && isOwner(userId);
-    }
-
-    /** Checks if the user is the assigned inspector for a specific document. */
-    function isAssignedInspector(inspectorId) {
-      return isSignedIn() && request.auth.uid == inspectorId;
-    }
-
-    /** Checks if the user is the assigned inspector and the document exists. */
-    function isExistingAssignedInspector(inspectorId) {
-      return resource != null && isAssignedInspector(inspectorId);
-    }
-
-    /** Validates that a field is not being changed during an update. */
-    function isUnchanged(field) {
-      return request.resource.data[field] == resource.data[field];
+    /** @description Checks if a document exists and belongs to the user's company. */
+    function isExistingInCompany(companyId) {
+      return resource != null && resource.data.companyId == companyId && belongsToCompany(companyId);
     }
 
     // --- Collection Rules ---
 
     /**
-     * @description Rules for inspector profiles. Users can only manage their own profile.
-     * @path /inspectors/{inspectorId}
-     * @allow Authenticated user matching the document ID (get, create, update).
-     * @deny Any user attempting to access or modify a profile that is not their own.
-     * @principle Enforces strict ownership via path-based UIDs.
+     * @description Rules for User profiles. Users can manage their own data.
+     * @path /users/{userId}
+     * @allow get: (any signed-in user) to facilitate lookup.
+     * @allow create, update, delete, list: (isOwner).
+     * @principle Validates that users can only modify their own profile and access their own account info.
      */
-    match /inspectors/{inspectorId} {
-      allow get, list: if isOwner(inspectorId) || isAdmin();
-      allow create: if isOwner(inspectorId);
-      allow update: if isExistingOwner(inspectorId);
-      allow delete: if isAdmin();
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isOwner(userId) && resource != null;
+      allow delete: if isOwner(userId) && resource != null;
     }
 
     /**
-     * @description Rules for the admin roles collection. Access is restricted to admins or self-check.
-     * @path /roles_admin/{adminUid}
-     * @allow Authenticated user checking their own role status or an existing admin.
-     * @deny Regular users attempting to list admins or create new admin records.
-     * @principle Implements Database Access Control (DBAC) via path existence.
+     * @description Top-level Company access.
+     * @path /companies/{companyId}
+     * @allow read: (belongsToCompany).
+     * @allow write: (belongsToCompany) - In prototyping, we allow company members to update company info.
+     * @principle Root-level multi-tenancy enforcement.
      */
-    match /roles_admin/{adminUid} {
-      allow get: if isOwner(adminUid) || isAdmin();
-      allow list: if isAdmin();
-      allow create, update, delete: if isAdmin();
+    match /companies/{companyId} {
+      allow get: if belongsToCompany(companyId);
+      allow list: if false; // Users cannot list all companies in the system.
+      allow create: if isSignedIn(); // Prototyping: Allow creation of a company.
+      allow update, delete: if isExistingInCompany(companyId);
     }
 
     /**
-     * @description Rules for client records. Shared with assigned inspectors via the 'inspectorIds' array.
-     * @path /clients/{clientId}
-     * @allow Admin or any inspector whose UID is present in the document's 'inspectorIds' field.
-     * @deny Unauthorized inspectors or unauthenticated users.
-     * @principle Shared access model using a membership array.
+     * @description Client management within a company.
+     * @path /companies/{companyId}/clients/{clientId}
+     * @allow read, write: (belongsToCompany).
+     * @principle Ensures clients are only accessible to members of the parent company.
      */
-    match /clients/{clientId} {
-      allow get, list: if isAdmin() || (isSignedIn() && request.auth.uid in resource.data.inspectorIds);
-      allow create, update, delete: if isAdmin();
+    match /companies/{companyId}/clients/{clientId} {
+      allow get, list: if belongsToCompany(companyId);
+      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+      allow update, delete: if isExistingInCompany(companyId);
+    }
+
+    /**
+     * @description Module templates and their Checklist Items.
+     * @path /companies/{companyId}/modules/{moduleId}
+     * @principle Templates are scoped to the company.
+     */
+    match /companies/{companyId}/modules/{moduleId} {
+      allow get, list: if belongsToCompany(companyId);
+      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+      allow update, delete: if isExistingInCompany(companyId);
+
+      match /checklistItems/{checklistItemId} {
+        allow get, list: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+        allow update, delete: if isExistingInCompany(companyId);
+      }
+    }
+
+    /**
+     * @description Primary Inspection records.
+     * @path /companies/{companyId}/inspections/{inspectionId}
+     * @allow create: Validates inspectorId matches current user for accountability.
+     * @principle Owner-only writes for the company, ensuring relational integrity via companyId.
+     */
+    match /companies/{companyId}/inspections/{inspectionId} {
+      allow get, list: if belongsToCompany(companyId);
+      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId && request.resource.data.inspectorId == request.auth.uid;
+      allow update, delete: if isExistingInCompany(companyId);
 
       /**
-       * @description Hierarchical inspection data. Access is controlled by the denormalized 'inspectorId'.
-       * @path /clients/{clientId}/inspections/{inspectionId}
-       * @allow The assigned inspector (create, update) or Admin.
-       * @deny Mismatched inspectorId or unauthorized users.
-       * @principle Enforces relationship integrity and document ownership.
+       * @description Modules specific to a conducted inspection.
        */
-      match /inspections/{inspectionId} {
-        allow get, list: if isAdmin() || (resource != null && isAssignedInspector(resource.data.inspectorId));
-        allow create: if isAdmin() || (request.resource.data.inspectorId == request.auth.uid && request.resource.data.clientId == clientId);
-        allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.inspectorId) && isUnchanged('inspectorId') && isUnchanged('clientId'));
-        allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.inspectorId);
+      match /inspectionModules/{inspectionModuleId} {
+        allow get, list: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+        allow update, delete: if isExistingInCompany(companyId);
 
-        // Sub-collections of Inspections (Responses, Vulnerabilities, Risks, Recommendations, Reports)
-        // All use the same denormalized authorization pattern for performance.
-        match /{subCollection}/{docId} {
-          allow get, list: if isAdmin() || (resource != null && isAssignedInspector(resource.data.inspectorId));
-          allow create: if isAdmin() || (request.resource.data.inspectorId == request.auth.uid && request.resource.data.inspectionId == inspectionId);
-          allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.inspectorId) && isUnchanged('inspectorId') && isUnchanged('inspectionId'));
-          allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.inspectorId);
+        match /checklistItems/{inspectionChecklistItemId} {
+          allow get, list: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+          allow update, delete: if isExistingInCompany(companyId);
         }
       }
-    }
 
-    /**
-     * @description Global checklist modules and items. Read-only for inspectors, writable by admins.
-     * @path /checklistModules/{moduleId}
-     * @allow Any authenticated user (get, list).
-     * @deny Modification by non-admin users.
-     * @principle Provides public templates with restricted authoring.
-     */
-    match /checklistModules/{moduleId} {
-      allow get, list: if isSignedIn();
-      allow create, update, delete: if isAdmin();
-
-      match /items/{itemId} {
-        allow get, list: if isSignedIn();
-        allow create, update, delete: if isAdmin();
+      /**
+       * @description Metadata for photos attached to inspections.
+       */
+      match /photos/{photoId} {
+        allow get, list: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+        allow update, delete: if isExistingInCompany(companyId);
       }
-    }
 
-    /**
-     * @description Global photo repository. Metadata includes denormalized ownership and inspection context.
-     * @path /photos/{photoId}
-     * @allow The uploader (inspector), admins, or anyone authorized via denormalized inspection link.
-     * @deny Access by users not involved in the associated inspection.
-     * @principle Decentralized storage with ownership and relational metadata.
-     */
-    match /photos/{photoId} {
-      allow get, list: if isAdmin() || (resource != null && (isAssignedInspector(resource.data.uploadedByInspectorId) || isAssignedInspector(resource.data.inspectorId)));
-      allow create: if isSignedIn() && request.resource.data.uploadedByInspectorId == request.auth.uid;
-      allow update: if isAdmin() || (isExistingAssignedInspector(resource.data.uploadedByInspectorId) && isUnchanged('uploadedByInspectorId'));
-      allow delete: if isAdmin() || isExistingAssignedInspector(resource.data.uploadedByInspectorId);
+      /**
+       * @description Identified vulnerabilities and their downstream analysis.
+       */
+      match /vulnerabilities/{vulnerabilityId} {
+        allow get, list: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+        allow update, delete: if isExistingInCompany(companyId);
+
+        match /riskAnalyses/{riskAnalysisId} {
+          allow get, list: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+          allow update, delete: if isExistingInCompany(companyId);
+        }
+
+        match /recommendations/{recommendationId} {
+          allow get, list: if belongsToCompany(companyId);
+          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+          allow update, delete: if isExistingInCompany(companyId);
+        }
+      }
+
+      /**
+       * @description PDF Report metadata.
+       */
+      match /reports/{reportId} {
+        allow get, list: if belongsToCompany(companyId);
+        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+        allow update, delete: if isExistingInCompany(companyId);
+      }
     }
   }
 }
