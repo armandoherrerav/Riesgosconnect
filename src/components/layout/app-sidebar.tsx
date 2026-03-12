@@ -1,4 +1,3 @@
-
 "use client"
 
 import * as React from "react"
@@ -83,7 +82,7 @@ export function AppSidebar() {
                 <UserIcon className="h-4 w-4" />
               </div>
               <div className="flex flex-col overflow-hidden">
-                <span className="text-xs font-bold truncate">{profile.firstName} {profile.lastName}</span>
+                <span className="text-xs font-bold truncate">{profile.name}</span>
                 <span className="text-[10px] text-muted-foreground uppercase tracking-widest truncate">{profile.role}</span>
               </div>
             </div>

@@ -1,26 +1,21 @@
-
 'use client';
 
 import { useMemoFirebase, useDoc, useUser } from '@/firebase';
 import { doc } from 'firebase/firestore';
 
 export interface UserProfile {
-  id: string;
+  uid: string;
   companyId: string;
   email: string;
-  firstName: string;
-  lastName: string;
-  role: 'inspector' | 'admin';
-  profileImageUrl?: string;
-  createdAt: string;
-  updatedAt: string;
+  name: string;
+  role: 'gerente' | 'auditor' | 'operativo';
+  createdAt: any;
 }
 
 export function useUserProfile() {
   const { user, isUserLoading: isAuthLoading } = useUser();
+  
   const { firestore } = useMemoFirebase(() => {
-    // This is a bit of a hack since useUser doesn't return firestore, 
-    // but initializeFirebase is idempotent.
     const { firestore } = require('@/firebase').initializeFirebase();
     return { firestore };
   }, []);
@@ -36,6 +31,7 @@ export function useUserProfile() {
     profile,
     isLoading: isAuthLoading || isProfileLoading,
     user,
-    error
+    error,
+    isGerente: profile?.role === 'gerente'
   };
 }

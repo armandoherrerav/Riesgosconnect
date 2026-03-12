@@ -3,178 +3,65 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * RIESGOS CONNECT - SECURITY RULES PHILOSOPHY
-     *
-     * Core Philosophy:
-     * This ruleset implements a strict multi-tenant authorization model. Access is 
-     * partitioned by 'companyId'. A user's access to any resource is contingent 
-     * upon their affiliation with the company that owns that resource.
-     *
-     * Data Structure:
-     * - /users/{userId}: Global registry of users containing their profile and companyId.
-     * - /companies/{companyId}: Root organizational entity.
-     * - /companies/{companyId}/...: All operational data (Inspections, Clients, Modules, 
-     *   Vulnerabilities, Reports) is nested under the company's path segment.
-     *
-     * Key Security Decisions:
-     * - Authorization Independence: Every document includes a 'companyId' field. Rules 
-     *   verify that this field matches the user's assigned companyId and the path segment.
-     * - Relational Integrity: On creation, documents must be tagged with the correct 
-     *   companyId from the path. On update, the companyId is immutable.
-     * - Global User Lookup: Users can 'get' any user document to verify roles/identity, 
-     *   but 'list' operations are restricted to their own data.
+     * RIESGOS CONNECT - RBAC & MULTI-TENANCY
+     * Gerente: CRUD
+     * Auditor/Operativo: CR
      */
 
-    // --- Helper Functions ---
+    // --- Funciones de Ayuda ---
 
-    /** @description Checks if the user is authenticated with Firebase Auth. */
     function isSignedIn() {
       return request.auth != null;
     }
 
-    /** @description Retrieves the user's document from the global users collection. */
     function getUserData() {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
-    /** @description Verifies if the authenticated user's companyId matches the provided ID. */
     function belongsToCompany(companyId) {
       return isSignedIn() && getUserData().companyId == companyId;
     }
 
-    /** @description Verifies ownership based on UID. */
+    function isGerente() {
+      return isSignedIn() && getUserData().role == "gerente";
+    }
+
     function isOwner(userId) {
       return isSignedIn() && request.auth.uid == userId;
     }
 
-    /** @description Checks if a document exists and belongs to the user's company. */
-    function isExistingInCompany(companyId) {
-      return resource != null && resource.data.companyId == companyId && belongsToCompany(companyId);
-    }
+    // --- Reglas de Colección ---
 
-    // --- Collection Rules ---
-
-    /**
-     * @description Rules for User profiles. Users can manage their own data.
-     * @path /users/{userId}
-     * @allow get: (any signed-in user) to facilitate lookup.
-     * @allow create, update, delete, list: (isOwner).
-     * @principle Validates that users can only modify their own profile and access their own account info.
-     */
     match /users/{userId} {
       allow get: if isSignedIn();
-      allow list: if isOwner(userId);
-      allow create: if isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isOwner(userId) && resource != null;
-      allow delete: if isOwner(userId) && resource != null;
+      allow list: if isOwner(userId) || isGerente();
+      allow create: if isOwner(userId);
+      allow update: if isOwner(userId) || (belongsToCompany(resource.data.companyId) && isGerente());
+      allow delete: if isGerente();
     }
 
-    /**
-     * @description Top-level Company access.
-     * @path /companies/{companyId}
-     * @allow read: (belongsToCompany).
-     * @allow write: (belongsToCompany) - In prototyping, we allow company members to update company info.
-     * @principle Root-level multi-tenancy enforcement.
-     */
     match /companies/{companyId} {
       allow get: if belongsToCompany(companyId);
-      allow list: if false; // Users cannot list all companies in the system.
-      allow create: if isSignedIn(); // Prototyping: Allow creation of a company.
-      allow update, delete: if isExistingInCompany(companyId);
+      allow list: if false;
+      allow create: if isSignedIn();
+      allow update, delete: if belongsToCompany(companyId) && isGerente();
     }
 
-    /**
-     * @description Client management within a company.
-     * @path /companies/{companyId}/clients/{clientId}
-     * @allow read, write: (belongsToCompany).
-     * @principle Ensures clients are only accessible to members of the parent company.
-     */
     match /companies/{companyId}/clients/{clientId} {
       allow get, list: if belongsToCompany(companyId);
       allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-      allow update, delete: if isExistingInCompany(companyId);
+      allow update, delete: if belongsToCompany(companyId) && isGerente();
     }
 
-    /**
-     * @description Module templates and their Checklist Items.
-     * @path /companies/{companyId}/modules/{moduleId}
-     * @principle Templates are scoped to the company.
-     */
-    match /companies/{companyId}/modules/{moduleId} {
-      allow get, list: if belongsToCompany(companyId);
-      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-      allow update, delete: if isExistingInCompany(companyId);
-
-      match /checklistItems/{checklistItemId} {
-        allow get, list: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-        allow update, delete: if isExistingInCompany(companyId);
-      }
-    }
-
-    /**
-     * @description Primary Inspection records.
-     * @path /companies/{companyId}/inspections/{inspectionId}
-     * @allow create: Validates inspectorId matches current user for accountability.
-     * @principle Owner-only writes for the company, ensuring relational integrity via companyId.
-     */
     match /companies/{companyId}/inspections/{inspectionId} {
       allow get, list: if belongsToCompany(companyId);
-      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId && request.resource.data.inspectorId == request.auth.uid;
-      allow update, delete: if isExistingInCompany(companyId);
+      allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
+      allow update, delete: if belongsToCompany(companyId) && isGerente();
 
-      /**
-       * @description Modules specific to a conducted inspection.
-       */
-      match /inspectionModules/{inspectionModuleId} {
+      match /{allSubcollections=**} {
         allow get, list: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-        allow update, delete: if isExistingInCompany(companyId);
-
-        match /checklistItems/{inspectionChecklistItemId} {
-          allow get, list: if belongsToCompany(companyId);
-          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-          allow update, delete: if isExistingInCompany(companyId);
-        }
-      }
-
-      /**
-       * @description Metadata for photos attached to inspections.
-       */
-      match /photos/{photoId} {
-        allow get, list: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-        allow update, delete: if isExistingInCompany(companyId);
-      }
-
-      /**
-       * @description Identified vulnerabilities and their downstream analysis.
-       */
-      match /vulnerabilities/{vulnerabilityId} {
-        allow get, list: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-        allow update, delete: if isExistingInCompany(companyId);
-
-        match /riskAnalyses/{riskAnalysisId} {
-          allow get, list: if belongsToCompany(companyId);
-          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-          allow update, delete: if isExistingInCompany(companyId);
-        }
-
-        match /recommendations/{recommendationId} {
-          allow get, list: if belongsToCompany(companyId);
-          allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-          allow update, delete: if isExistingInCompany(companyId);
-        }
-      }
-
-      /**
-       * @description PDF Report metadata.
-       */
-      match /reports/{reportId} {
-        allow get, list: if belongsToCompany(companyId);
-        allow create: if belongsToCompany(companyId) && request.resource.data.companyId == companyId;
-        allow update, delete: if isExistingInCompany(companyId);
+        allow create: if belongsToCompany(companyId);
+        allow update, delete: if belongsToCompany(companyId) && isGerente();
       }
     }
   }

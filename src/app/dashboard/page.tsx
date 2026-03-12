@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -27,7 +26,7 @@ import {
 } from "@/components/ui/table"
 import { useUserProfile } from "@/hooks/use-user-profile"
 import { useCollection, useMemoFirebase, useFirestore } from "@/firebase"
-import { collection, query, orderBy, limit, where } from "firebase/firestore"
+import { collection, query, orderBy, limit } from "firebase/firestore"
 
 export default function Dashboard() {
   const { profile, isLoading: isProfileLoading } = useUserProfile()
@@ -70,14 +69,14 @@ export default function Dashboard() {
       <SidebarInset>
         <header className="flex h-16 shrink-0 items-center gap-2 px-4 border-b border-white/5">
           <SidebarTrigger />
-          <h1 className="text-xl font-headline font-semibold">Panel del Inspector</h1>
+          <h1 className="text-xl font-headline font-semibold">Panel del {profile?.role === 'gerente' ? 'Gerente' : 'Auditor'}</h1>
         </header>
         
         <main className="flex-1 space-y-6 p-4 md:p-8">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <h2 className="text-3xl font-headline font-bold">Bienvenido, {profile?.firstName || 'Auditor'}</h2>
-              <p className="text-muted-foreground">Gestión de riesgos corporativos para su organización.</p>
+              <h2 className="text-3xl font-headline font-bold">Bienvenido, {profile?.name || 'Usuario'}</h2>
+              <p className="text-muted-foreground">Gestión de riesgos corporativos para {profile?.companyId}.</p>
             </div>
             <Button asChild className="shadow-lg shadow-primary/20">
               <Link href="/inspections/new">
@@ -207,17 +206,19 @@ export default function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <ShieldAlert className="h-5 w-5 text-primary" />
-                  Notificaciones del Sistema
+                  Estado de Cuenta
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-1">
-                  <p className="text-sm font-medium">Producción Activa</p>
-                  <p className="text-xs text-muted-foreground">Aislamiento de datos por empresa verificado.</p>
+                  <p className="text-sm font-medium">Suscripción Activa</p>
+                  <p className="text-xs text-muted-foreground uppercase">Compañía: {profile?.companyId}</p>
                 </div>
                 <div className="p-3 rounded-lg bg-white/5 border border-white/5 space-y-1">
-                  <p className="text-sm font-medium">Seguridad de Datos</p>
-                  <p className="text-xs text-muted-foreground">Sus reportes solo son visibles para su organización.</p>
+                  <p className="text-sm font-medium">Nivel de Acceso</p>
+                  <Badge variant="outline" className="text-[10px] uppercase bg-primary/10 border-primary/20 text-primary">
+                    {profile?.role}
+                  </Badge>
                 </div>
               </CardContent>
             </Card>

@@ -1,4 +1,3 @@
-
 "use client"
 
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar"
@@ -16,9 +15,7 @@ import {
   ArrowUpRight,
   MoreHorizontal,
   Mail,
-  Phone,
   Calendar,
-  ExternalLink,
   ShieldAlert,
   Target,
   Loader2
@@ -37,10 +34,10 @@ import { useState } from "react"
 import Link from "next/link"
 import { useUserProfile } from "@/hooks/use-user-profile"
 import { useCollection, useMemoFirebase, useFirestore } from "@/firebase"
-import { collection, query, orderBy, where } from "firebase/firestore"
+import { collection, query, orderBy } from "firebase/firestore"
 
 export default function ClientsPage() {
-  const { profile, isLoading: isProfileLoading } = useUserProfile()
+  const { profile, isGerente, isLoading: isProfileLoading } = useUserProfile()
   const db = useFirestore()
   const [searchTerm, setSearchTerm] = useState("")
 
@@ -76,7 +73,7 @@ export default function ClientsPage() {
             <h1 className="text-xl font-headline font-semibold">Portafolio de Clientes</h1>
           </div>
           <Button className="bg-primary shadow-lg shadow-primary/20">
-            <Plus className="mr-2 h-4 w-4" /> Nuevo Cliente Corporativo
+            <Plus className="mr-2 h-4 w-4" /> Nuevo Cliente
           </Button>
         </header>
         
@@ -115,10 +112,10 @@ export default function ClientsPage() {
             </div>
             <div className="flex items-center gap-3 w-full md:w-auto">
               <Button variant="outline" className="border-white/10 flex-1 md:flex-none">
-                <Filter className="mr-2 h-4 w-4" /> Filtros Avanzados
+                <Filter className="mr-2 h-4 w-4" /> Filtros
               </Button>
               <Button variant="outline" className="border-white/10 flex-1 md:flex-none">
-                < Calendar className="mr-2 h-4 w-4" /> Agenda Global
+                < Calendar className="mr-2 h-4 w-4" /> Agenda
               </Button>
             </div>
           </div>
@@ -156,7 +153,12 @@ export default function ClientsPage() {
                             </Link>
                           </DropdownMenuItem>
                           <DropdownMenuSeparator className="bg-white/5" />
-                          <DropdownMenuItem className="text-red-400">Archivar Cliente</DropdownMenuItem>
+                          <DropdownMenuItem 
+                            className={cn("text-red-400", !isGerente && "opacity-50 cursor-not-allowed")}
+                            disabled={!isGerente}
+                          >
+                            Archivar Cliente {!isGerente && "(Solo Gerente)"}
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -164,19 +166,16 @@ export default function ClientsPage() {
                     <CardDescription className="text-xs truncate">{client.address || "Dirección no especificada"}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-6">
-                    {/* Contacto */}
                     <div className="space-y-3">
                       <div className="flex items-center gap-2 text-sm">
                         <Users className="h-4 w-4 text-muted-foreground" />
                         <span className="font-medium">{client.contactPerson || "Contacto N/A"}</span>
                       </div>
-                      <div className="flex flex-col gap-2">
-                        {client.contactEmail && (
-                          <a href={`mailto:${client.contactEmail}`} className="text-xs text-muted-foreground hover:text-primary flex items-center gap-2 transition-colors">
-                            <Mail className="h-3 w-3" /> {client.contactEmail}
-                          </a>
-                        )}
-                      </div>
+                      {client.contactEmail && (
+                        <div className="text-xs text-muted-foreground flex items-center gap-2">
+                          <Mail className="h-3 w-3" /> {client.contactEmail}
+                        </div>
+                      )}
                     </div>
 
                     <div className="pt-2">
@@ -200,7 +199,7 @@ export default function ClientsPage() {
               <div className="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform">
                 <Plus className="h-8 w-8 text-muted-foreground group-hover:text-primary" />
               </div>
-              <span className="text-sm font-bold text-muted-foreground group-hover:text-primary">Vincular Nueva Cuenta</span>
+              <span className="text-sm font-bold text-muted-foreground group-hover:text-primary">Registrar Nueva Cuenta</span>
               <p className="text-xs text-muted-foreground/60 mt-1 text-center max-w-[200px]">Añade una nueva organización al panel de auditoría.</p>
             </button>
           </div>
