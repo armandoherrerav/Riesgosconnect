@@ -1,15 +1,13 @@
-
 "use client"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { ShieldCheck, ArrowRight, Info, Loader2 } from "lucide-react"
+import { ShieldCheck, ArrowRight, Loader2 } from "lucide-react"
 import Link from "next/link"
 import { useState, useEffect } from "react"
 import { useRouter } from "next/navigation"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { useAuth, useUser } from "@/firebase"
 import { signInWithEmailAndPassword } from "firebase/auth"
 import { useToast } from "@/hooks/use-toast"
@@ -84,14 +82,6 @@ export default function LoginPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-6">
-            <Alert className="bg-primary/10 border-primary/20">
-              <Info className="h-4 w-4 text-primary" />
-              <AlertTitle className="text-xs font-bold uppercase tracking-wider">Modo Producción</AlertTitle>
-              <AlertDescription className="text-xs text-muted-foreground">
-                Utilice su cuenta corporativa asignada por el administrador.
-              </AlertDescription>
-            </Alert>
-
             <form onSubmit={handleLogin} className="space-y-4">
               <div className="space-y-2">
                 <Label htmlFor="email">Correo Electrónico</Label>
